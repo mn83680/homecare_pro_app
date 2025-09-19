@@ -1,8 +1,44 @@
+// lib/main.dart
 import 'package:flutter/material.dart';
-import 'features/Home/presentation/pages/home_page.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:homecare/core/auth_client.dart';
+import 'package:homecare/core/local_storage_service.dart';
+import 'package:homecare/features/auth/cubit/auth_cubit.dart';
+import 'package:homecare/features/login/data/DataSource/auth_remote_data_source.dart';
+import 'package:homecare/features/login/data/repository_imp/auth_repository_impl.dart';
+import 'package:homecare/features/login/domain/usecases/login_usecase.dart';
 
-void main() {
-  runApp(const MyApp());
+import 'features/auth/presentation/pages/auth_gate.dart';
+import 'features/login/cubit/login_cubit.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // إعداد التبعيات (Dependency Injection)
+  final authDio = AuthClient.create();
+  final localStorageService = LocalStorageService();
+  final authRemoteDataSource = AuthRemoteDataSource(authDio);
+  final authRepository = AuthRepositoryImpl(authRemoteDataSource, storage: localStorageService);
+  final loginUseCase = LoginUseCase(authRepository);
+  final loginCubit = LoginCubit(loginUseCase);
+
+  // إعداد AuthCubit
+  final authCubit = AuthCubit();
+  await authCubit.checkAuthentication();
+
+  runApp(
+    MultiBlocProvider(
+      providers: [
+        BlocProvider<LoginCubit>(
+          create: (context) => loginCubit,
+        ),
+        BlocProvider<AuthCubit>(
+          create: (context) => authCubit,
+        ),
+      ],
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -11,7 +47,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Registration Demo',
+      title: 'HomeCare Pro',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF6A5AE0)),
@@ -31,8 +67,8 @@ class MyApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const MainScreen(),
-      //home: const LoginPage(),
+      // ✅ استخدام AuthGate لتحديد الشاشة الأولية بناءً على حالة المصادقة
+      home: const AuthGate(),
     );
   }
 }

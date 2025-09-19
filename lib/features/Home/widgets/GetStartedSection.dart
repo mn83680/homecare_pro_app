@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../auth/registration/presentation/register_page.dart';
+import '../../registration/presentation/register_page.dart';
+
 
 class GetStartedSection extends StatelessWidget {
   const GetStartedSection({super.key});

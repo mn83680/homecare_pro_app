@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../Home/widgets/footer_widget.dart';
 import '../../Home/widgets/nav_bar_widget.dart';
 import '../../Home/widgets/service_card_widget.dart';
+import 'ServiceRequestsPage.dart';
+import 'ServicesPage1.dart';
 
 class ServicesPage extends StatelessWidget {
   ServicesPage({super.key});
@@ -155,7 +157,12 @@ class ServicesPage extends StatelessWidget {
                           ),
                           const SizedBox(height: 16),
                           ElevatedButton(
-                            onPressed: (){},
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (context) =>   DevDashboardPage()),
+                              );
+                            },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.blue,
                               foregroundColor: Colors.white,

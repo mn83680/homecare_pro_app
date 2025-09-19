@@ -1,8 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-
-import '../../auth/login/presentation/login_page.dart';
-import '../../auth/registration/presentation/register_page.dart';
+import '../../login/presentaion/screen/login_screen.dart';
+import '../../registration/presentation/register_page.dart';
 import '../presentation/pages/home_page.dart';
 import '../../services/presentation/services_page.dart';
 
