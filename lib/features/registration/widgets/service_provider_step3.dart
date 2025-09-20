@@ -1,4 +1,3 @@
-// lib/features/auth/registration/widgets/service_provider_step3.dart
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -265,7 +264,7 @@ class _ServiceProviderStep3State extends State<ServiceProviderStep3> {
                               isExpanded: true,
                               value: null, // Always null for a fresh selection
                               hint: const Text('Select regions where you provide services...'),
-                              items: CityRegionData.cities.expand((city) {
+                              items: CityRegionData.citiesWithRegions.keys.expand((city) {
                                 return CityRegionData.citiesWithRegions[city]!.map((region) {
                                   final fullRegionName = '$region ($city)';
                                   return DropdownMenuItem(

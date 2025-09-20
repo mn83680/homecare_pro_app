@@ -1,76 +1,70 @@
-// lib/core/utils/cities_and_regions.dart
-
 class CityRegionData {
-  // ✅ خريطة: المدينة (بالعربية) → قائمة المناطق (بالعربية)
-  static final Map<String, List<String>> citiesWithRegions = {
-    'دمشق': [
-      'دمشق القديمة',
-      'الميدان',
-      'الشاغور',
-      'ساروجة',
-      'القنوات',
+  // ✅ خريطة بأسماء المدن الإنجليزية والمناطق التابعة لها
+  static const Map<String, List<String>> citiesWithRegions = {
+    'Damascus': [
+      'Old Damascus',
+      'Al-Midan',
+      'Al-Shaghour',
+      'Sarouja',
+      'Al-Qanawat'
     ],
-    'حلب': [
-      'حلب القديمة',
-      'الجديدة',
-      'العزيزية',
-      'السبيل',
+    'Aleppo': [
+      'Old Aleppo',
+      'Al-Jdeydeh',
+      'Al-Aziziyah',
+      'Al-Sabil',
     ],
-    'حمص': [
-      'حمص القديمة',
-      'الوعر',
-      'الحميدية',
-      'الخالدية',
+    'Homs': [
+      'Old Homs',
+      'Al-Waer',
+      'Al-Hamidiyah',
+      'Al-Khaldiyah',
     ],
-    'اللاذقية': [
-      'الزراعة',
-      'الأوقاف',
-      'الطابيات',
-      'الأمريكان',
+    'Latakia': [
+      'Al-Ziraa',
+      'Al-Awqaf',
+      'Al-Tabiyat',
+      'American Quarter'
     ],
-    'حماة': [
-      'حماة القديمة',
-      'الحاضر',
-      'المدينة',
-      'السوق',
+    'Hama': [
+      'Old Hama',
+      'Al-Hadir',
+      'Al-Madina',
+      'Al-Souk',
     ],
-    'طرطوس': [
-      'الكرنك',
-      'الحميدية',
-      'المشروع',
-      'الباسل',
+    'Tartus': [
+      'Al-Karnak',
+      'Al-Hamidiyah',
+      'Al-Mashrou',
+      'Al-Bassel',
     ],
-    'دير الزور': [
-      'الجورة',
-      'القصور',
-      'العمال',
-      'الرشدية',
+    'Deir ez-Zor': [
+      'Al-Joura',
+      'Al-Qusour',
+      'Al-Ummal',
+      'Al-Rushdiyah'
     ],
-    'الحسكة': [
-      'النشوة',
-      'العزيزية',
-      'الصالحية',
-      'المفتي',
+    'Al-Hasakah': [
+      'Al-Nashwa',
+      'Al-Aziziyah',
+      'Al-Salihiyah',
+      'Al-Mufti'
     ],
-    'الرقة': [
-      'الثورة',
-      'المنصور',
-      'الأندلس',
-      'التأمين',
+    'Raqqa': [
+      'Al-Thawrah',
+      'Al-Mansour',
+      'Al-Andalus',
+      'Al-Tamin'
     ],
-    'درعا': [
-      'درعا البلد',
-      'درعا المحطة',
-      'الصحاري',
-      'الكاشف',
+    'Daraa': [
+      'Daraa Al-Balad',
+      'Daraa Al-Mahatta',
+      'Al-Sahari',
+      'Al-Kashef'
     ],
   };
 
-  // ✅ قائمة المدن فقط (بالعربية)
-  static List<String> get cities => citiesWithRegions.keys.toList();
-
-  // ✅ اختياري: إذا أردت استخراج المناطق لكل مدينة
-  static List<String>? getRegions(String cityName) {
-    return citiesWithRegions[cityName];
+  static List<String> getRegionsForCity(String city) {
+    return citiesWithRegions[city] ?? [];
   }
 }

@@ -1,14 +1,17 @@
-import 'package:flutter/cupertino.dart';
+// lib/features/auth/presentation/widgets/nav_bar.dart
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:homecare/features/auth/cubit/auth_cubit.dart';
+import 'package:homecare/features/home/presentation/pages/home_page.dart';
+import '../../account_settings/presentation/pages/account_settings_page.dart';
 import '../../login/presentaion/screen/login_screen.dart';
 import '../../registration/presentation/register_page.dart';
-import '../presentation/pages/home_page.dart';
 import '../../services/presentation/services_page.dart';
 
 class NavBar extends StatelessWidget {
   final bool isTablet;
 
-  const NavBar({super.key, required this.isTablet}); // إزالة context من هنا
+  const NavBar({super.key, required this.isTablet});
 
   @override
   Widget build(BuildContext context) {
@@ -30,8 +33,7 @@ class NavBar extends StatelessWidget {
           // ✅ اللوجو والنص
           GestureDetector(
             onTap: () {
-              // التنقل إلى الصفحة الرئيسية
-              Navigator.pushNamed(context, '/'); // تأكد من أن لديك مسار '/' للصفحة الرئيسية
+              Navigator.pushNamed(context, '/');
             },
             child: Row(
               children: [
@@ -81,54 +83,82 @@ class NavBar extends StatelessWidget {
                 const SizedBox(width: 32),
               ],
 
-              // ✅ زر المنيو
-              PopupMenuButton<String>(
-                color: Colors.white,
-                elevation: 8,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                icon: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF3F4F6),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(Icons.menu, color: Color(0xFF4F46E5), size: 22),
-                ),
-                onSelected: (value) {
-                  if (value == 'login') {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => LoginPage()),
-                    );
-                  }
-                  else if (value == 'register') {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => RegisterPage()),
-                    );
-                  }
-                  else if (value == 'services') {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => ServicesPage()),
-                    );
-                  }
-                 else if (value == 'home') {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => MainScreen()),
-                    );
-                  }
+              // ✅ BlocBuilder للتغيير بناءً على حالة المستخدم
+              BlocBuilder<AuthCubit, AuthState>(
+                builder: (context, state) {
+                  return PopupMenuButton<String>(
+                    color: Colors.white,
+                    elevation: 8,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    icon: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF3F4F6),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(Icons.menu, color: Color(0xFF4F46E5), size: 22),
+                    ),
+                    onSelected: (value) {
+                      if (value == 'login') {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => LoginPage()),
+                        );
+                      } else if (value == 'register') {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => RegisterPage()),
+                        );
+                      } else if (value == 'services') {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => ServicesPage()),
+                        );
+                      } else if (value == 'home') {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => MainScreen()),
+                        );
+                      } else if (value == 'Profil') {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => AccountSettingsPage()),
+                        );
+                      } else if (value == 'logout') {
+                        // ✅ استدعاء دالة unauthenticate عند الضغط على زر logout
+                        context.read<AuthCubit>().unauthenticate();
+                      }
+
+                    },
+                    itemBuilder: (BuildContext context) {
+                      if (state is AuthAuthenticated) {
+                        // ✅ الحالة: المستخدم مسجل دخول
+                        return [
+                          _menuItem(Icons.home, "Home", "home"),
+                          _menuItem(Icons.build, "Services", "services"),
+                          _menuItem(Icons.person, "Profil", "Profil"),
+                          _menuItem(Icons.library_add_sharp, "Request Service", "home"),
+                          _menuItem(Icons.filter_list_sharp, "My Requests", "home"),
+                          _menuItem(Icons.local_offer, "Requests & Offers", "home"),
+                          _menuItem(Icons.logout, "Logout", "logout"),
+
+
+                        ];
+                      } else {
+                        // ✅ الحالة: المستخدم زائر
+                        return [
+                          _menuItem(Icons.home, "Home", "home"),
+                          _menuItem(Icons.build, "Services", "services"),
+                          _menuItem(Icons.info, "About", "about"),
+                          _menuItem(Icons.login, "Login", "login"),
+                          _menuItem(Icons.app_registration_rounded, "get started", "register"),
+                        ];
+                      }
+                    },
+                  );
                 },
-                itemBuilder: (BuildContext context) => [
-                  _menuItem(Icons.home, "Home", "home"),
-                  _menuItem(Icons.build, "Services", "services"),
-                  _menuItem(Icons.info, "About", "about"),
-                  _menuItem(Icons.login, "Login", "login"),
-                  _menuItem(Icons.app_registration_rounded, "get started", "register"),
-                ],
               ),
             ],
           ),

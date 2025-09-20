@@ -1,4 +1,3 @@
-// lib/features/auth/registration/widgets/service_provider_step2.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/utils/cities_and_regions.dart';
@@ -44,11 +43,11 @@ class _ServiceProviderStep2State extends State<ServiceProviderStep2> {
                 style: TextStyle(color: Colors.grey),
               ),
               const SizedBox(height: 24),
-
+              // ✅ تم تصحيح الخطأ هنا
               DropdownButtonFormField<String>(
                 value: state.city.isEmpty ? null : state.city,
                 decoration: _inputDecoration("City", Icons.location_city_outlined),
-                items: CityRegionData.cities
+                items: CityRegionData.citiesWithRegions.keys
                     .map((city) => DropdownMenuItem(value: city, child: Text(city)))
                     .toList(),
                 onChanged: (value) {
@@ -57,7 +56,7 @@ class _ServiceProviderStep2State extends State<ServiceProviderStep2> {
                 validator: (value) => value == null || value.isEmpty ? "Please select a city" : null,
               ),
               const SizedBox(height: 16),
-
+              // ✅ تم تصحيح الخطأ هنا
               DropdownButtonFormField<String>(
                 value: state.region.isEmpty ? null : state.region,
                 decoration: _inputDecoration("Region", Icons.location_on_outlined),
@@ -70,7 +69,6 @@ class _ServiceProviderStep2State extends State<ServiceProviderStep2> {
                 validator: (value) => value == null || value.isEmpty ? "Please select a region" : null,
               ),
               const SizedBox(height: 24),
-
               Row(
                 children: [
                   OutlinedButton(
