@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:homecare/core/ApiClient.dart';
 import 'package:homecare/core/auth_client.dart';
 import 'package:homecare/core/local_storage_service.dart';
 import 'package:homecare/features/account_settings/cubit/account_settings_cubit.dart';
@@ -12,6 +13,11 @@ import 'package:homecare/features/login/data/repository_imp/auth_repository_impl
 import 'package:homecare/features/login/domain/usecases/login_usecase.dart';
 import 'features/auth/presentation/pages/auth_gate.dart';
 import 'features/login/cubit/login_cubit.dart';
+// ✅ استيراد ملفات Cubit وتفاصيل الطلب الجديدة
+import 'package:homecare/features/requests/Details_requests/data/datasources/service_request_details_remote_data_source.dart';
+import 'features/requests/Details_requests/cubit/RequestDetailsCubit.dart';
+import 'features/requests/Details_requests/data/repositories/ServiceRequestDetailsRepositoryImpl.dart';
+import 'features/requests/Details_requests/domain/usecase/get_service_request_details.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,9 +30,14 @@ void main() async {
   final loginUseCase = LoginUseCase(authRepository);
   final authCubit = AuthCubit(authRepository, localStorageService);
 
-  // ✅ إعداد تبعيات AccountSettingsCubit
+  // إعداد تبعيات AccountSettingsCubit
   final accountSettingsRemoteDataSource = AccountSettingsRemoteDataSource(authDio);
   final accountSettingsRepository = AccountSettingsRepositoryImpl(accountSettingsRemoteDataSource);
+
+  // ✅ إعداد تبعيات Cubit تفاصيل الطلب
+  final detailsRemoteDataSource = ServiceRequestDetailsRemoteDataSourceImpl();
+  final detailsRepository = ServiceRequestDetailsRepositoryImpl(remoteDataSource: detailsRemoteDataSource);
+  final getDetailsUseCase = GetServiceRequestDetails(detailsRepository);
 
   // تحقق من حالة المصادقة قبل تشغيل التطبيق
   await authCubit.checkAuthentication();
@@ -46,6 +57,10 @@ void main() async {
             localStorageService,
             context.read<AuthCubit>(),
           ),
+        ),
+        // ✅ إضافة Cubit تفاصيل الطلب إلى قائمة الـ Providers
+        BlocProvider<RequestDetailsCubit>(
+          create: (context) => RequestDetailsCubit(getServiceRequestDetails: getDetailsUseCase),
         ),
       ],
       child: const MyApp(),

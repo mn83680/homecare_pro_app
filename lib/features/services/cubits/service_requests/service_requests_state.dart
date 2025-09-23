@@ -11,7 +11,7 @@ class ServiceRequestsInitial extends ServiceRequestsState {}
 class ServiceRequestsLoading extends ServiceRequestsState {}
 
 class ServiceRequestsLoaded extends ServiceRequestsState {
-  final List<ServiceRequest> requests;
+  final List<ServiceRequest_Services> requests;
 
   ServiceRequestsLoaded(this.requests);
 
@@ -20,7 +20,7 @@ class ServiceRequestsLoaded extends ServiceRequestsState {
 }
 
 class ServiceRequestDetailLoaded extends ServiceRequestsState {
-  final ServiceRequest request;
+  final ServiceRequest_Services request;
 
   ServiceRequestDetailLoaded(this.request);
 
@@ -29,7 +29,7 @@ class ServiceRequestDetailLoaded extends ServiceRequestsState {
 }
 
 class ServiceRequestCreated extends ServiceRequestsState {
-  final ServiceRequest request;
+  final ServiceRequest_Services request;
 
   ServiceRequestCreated(this.request);
 

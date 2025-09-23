@@ -6,6 +6,7 @@ import 'package:homecare/features/home/presentation/pages/home_page.dart';
 import '../../account_settings/presentation/pages/account_settings_page.dart';
 import '../../login/presentaion/screen/login_screen.dart';
 import '../../registration/presentation/register_page.dart';
+import '../../requests/my_requests/presentation/screens/my_requests_screen.dart';
 import '../../services/presentation/services_page.dart';
 
 class NavBar extends StatelessWidget {
@@ -126,6 +127,11 @@ class NavBar extends StatelessWidget {
                           context,
                           MaterialPageRoute(builder: (context) => AccountSettingsPage()),
                         );
+                      } else if (value == 'MyRequestsScreen') {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => MyRequestsScreen()),
+                        );
                       } else if (value == 'logout') {
                         // ✅ استدعاء دالة unauthenticate عند الضغط على زر logout
                         context.read<AuthCubit>().unauthenticate();
@@ -140,7 +146,7 @@ class NavBar extends StatelessWidget {
                           _menuItem(Icons.build, "Services", "services"),
                           _menuItem(Icons.person, "Profil", "Profil"),
                           _menuItem(Icons.library_add_sharp, "Request Service", "home"),
-                          _menuItem(Icons.filter_list_sharp, "My Requests", "home"),
+                          _menuItem(Icons.filter_list_sharp, "My Requests", "MyRequestsScreen"),
                           _menuItem(Icons.local_offer, "Requests & Offers", "home"),
                           _menuItem(Icons.logout, "Logout", "logout"),
 

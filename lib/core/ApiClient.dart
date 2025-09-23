@@ -8,7 +8,9 @@ class ApiClient {
   static Dio create() {
     final dio = Dio(
       BaseOptions(
-        baseUrl: "http://192.168.10.14:9000/api/",
+
+        baseUrl: "http://192.168.10.69:9000/api/",
+        //baseUrl: "http://192.168.1.14:9000/api/",
         //baseUrl: "http://10.160.91.8:9000/api/", // أو البورت المناسب إذا كان لديك خادم ثاني
         //baseUrl: "http://192.168.1.108:9000/api/",
         connectTimeout: const Duration(seconds: 15),

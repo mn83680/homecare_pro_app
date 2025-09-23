@@ -4,6 +4,7 @@ import 'package:homecare/features/account_settings/cubit/account_settings_cubit.
 import 'package:homecare/features/account_settings/cubit/account_settings_state.dart';
 import 'package:homecare/features/account_settings/domain/entities/user_profile_entity.dart';
 import '../../../../core/utils/cities_and_regions.dart';
+import '../../../Home/widgets/footer_widget.dart';
 import '../../../Home/widgets/nav_bar_widget.dart';
 
 class AccountSettingsPage extends StatefulWidget {
@@ -22,31 +23,51 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isTablet = MediaQuery.of(context).size.width > 600;
+
     return Scaffold(
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric( vertical: 32.0),
-          child: BlocConsumer<AccountSettingsCubit, AccountSettingsState>(
-            listener: (context, state) {
-              if (state is AccountSettingsError) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(state.message)),
-                );
-              }
-            },
-            builder: (context, state) {
-              if (state is AccountSettingsLoading || state is AccountSettingsInitial) {
-                return const Center(child: CircularProgressIndicator());
-              } else if (state is AccountSettingsError) {
-                return Center(
-                  child: Text(state.message),
-                );
-              } else if (state is AccountSettingsLoaded) {
-                return AccountSettingsForm(userProfile: state.userProfile);
-              }
-              return const SizedBox.shrink();
-            },
-          ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            /// ✅ NavBar ثابت فوق
+            NavBar(isTablet: isTablet),
+
+            /// ✅ المحتوى كله Scrollable مع FooterSection بآخره
+            Expanded(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 32.0, horizontal: 14.0),
+                  child: Column(
+                    children: [
+                      BlocConsumer<AccountSettingsCubit, AccountSettingsState>(
+                        listener: (context, state) {
+                          if (state is AccountSettingsError) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(state.message)),
+                            );
+                          }
+                        },
+                        builder: (context, state) {
+                          if (state is AccountSettingsLoading || state is AccountSettingsInitial) {
+                            return const Center(child: CircularProgressIndicator());
+                          } else if (state is AccountSettingsError) {
+                            return Center(child: Text(state.message));
+                          } else if (state is AccountSettingsLoaded) {
+                            return AccountSettingsForm(userProfile: state.userProfile);
+                          }
+                          return const SizedBox.shrink();
+                        },
+                      ),
+
+                      /// ✅ FooterSection جزء من المحتوى
+                      const SizedBox(height: 32),
+                     // const FooterSection(),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -96,35 +117,19 @@ class _AccountSettingsFormState extends State<AccountSettingsForm> {
 
   @override
   Widget build(BuildContext context) {
-    final bool isTablet = MediaQuery.of(context).size.width > 600;
-
     return Form(
       key: _formKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: double.infinity, // ✅ NavBar بياخد كل العرض
-            child: NavBar(isTablet: isTablet),
-          ),
-
-          const SizedBox(height: 32),
+          const SizedBox(height: 8),
           _buildProfileSection(
             context,
             title: '   Profile Information',
             children: [
-              _buildTextField(
-                controller: _firstNameController,
-                label: 'First Name',
-              ),
-              _buildTextField(
-                controller: _lastNameController,
-                label: 'Last Name',
-              ),
-              _buildTextField(
-                controller: _phoneController,
-                label: 'Phone Number',
-              ),
+              _buildTextField(controller: _firstNameController, label: 'First Name'),
+              _buildTextField(controller: _lastNameController, label: 'Last Name'),
+              _buildTextField(controller: _phoneController, label: 'Phone Number'),
               _buildCityDropdown(context),
               const SizedBox(height: 8),
               _buildRegionDropdown(context),
@@ -141,21 +146,9 @@ class _AccountSettingsFormState extends State<AccountSettingsForm> {
             context,
             title: '   Change Password',
             children: [
-              _buildTextField(
-                controller: TextEditingController(),
-                label: 'Current Password',
-                isPassword: true,
-              ),
-              _buildTextField(
-                controller: TextEditingController(),
-                label: 'New Password',
-                isPassword: true,
-              ),
-              _buildTextField(
-                controller: TextEditingController(),
-                label: 'Confirm New Password',
-                isPassword: true,
-              ),
+              _buildTextField(controller: TextEditingController(), label: 'Current Password', isPassword: true),
+              _buildTextField(controller: TextEditingController(), label: 'New Password', isPassword: true),
+              _buildTextField(controller: TextEditingController(), label: 'Confirm New Password', isPassword: true),
               const SizedBox(height: 16),
               _buildButton(
                 text: 'Change Password',
@@ -203,14 +196,9 @@ class _AccountSettingsFormState extends State<AccountSettingsForm> {
             decoration: _inputDecoration("City"),
             value: state.city?.isEmpty ?? true ? null : state.city,
             items: CityRegionData.citiesWithRegions.keys
-                .map((city) => DropdownMenuItem(
-              value: city,
-              child: Text(city),
-            ))
+                .map((city) => DropdownMenuItem(value: city, child: Text(city)))
                 .toList(),
-            onChanged: (value) {
-              context.read<AccountSettingsCubit>().onCityChanged(value);
-            },
+            onChanged: (value) => context.read<AccountSettingsCubit>().onCityChanged(value),
             validator: (value) => value == null || value.isEmpty ? "Select a city" : null,
           );
         }
@@ -230,15 +218,8 @@ class _AccountSettingsFormState extends State<AccountSettingsForm> {
           return DropdownButtonFormField<String>(
             decoration: _inputDecoration("Region"),
             value: state.region?.isEmpty ?? true ? null : state.region,
-            items: state.regions
-                .map((region) => DropdownMenuItem(
-              value: region,
-              child: Text(region),
-            ))
-                .toList(),
-            onChanged: (value) {
-              context.read<AccountSettingsCubit>().onRegionChanged(value);
-            },
+            items: state.regions.map((region) => DropdownMenuItem(value: region, child: Text(region))).toList(),
+            onChanged: (value) => context.read<AccountSettingsCubit>().onRegionChanged(value),
             validator: (value) => value == null || value.isEmpty ? "Select a region" : null,
           );
         }
@@ -250,9 +231,7 @@ class _AccountSettingsFormState extends State<AccountSettingsForm> {
   InputDecoration _inputDecoration(String label) {
     return InputDecoration(
       labelText: label,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8.0),
-      ),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0)),
       filled: true,
       fillColor: Colors.grey.shade50,
     );
@@ -263,11 +242,7 @@ class _AccountSettingsFormState extends State<AccountSettingsForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: const TextStyle(
-              fontSize: 18, fontWeight: FontWeight.w600, color: Colors.black87),
-        ),
+        Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.black87)),
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(24),
@@ -283,10 +258,7 @@ class _AccountSettingsFormState extends State<AccountSettingsForm> {
               ),
             ],
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
-          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
         ),
       ],
     );
@@ -304,18 +276,11 @@ class _AccountSettingsFormState extends State<AccountSettingsForm> {
         obscureText: isPassword,
         decoration: InputDecoration(
           labelText: label,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8.0),
-          ),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0)),
           filled: true,
           fillColor: Colors.grey.shade50,
         ),
-        validator: (value) {
-          if (value == null || value.isEmpty) {
-            return 'Please enter a valid $label';
-          }
-          return null;
-        },
+        validator: (value) => (value == null || value.isEmpty) ? 'Please enter a valid $label' : null,
       ),
     );
   }
@@ -326,15 +291,10 @@ class _AccountSettingsFormState extends State<AccountSettingsForm> {
         backgroundColor: color,
         foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(vertical: 16),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8.0),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
       ),
       onPressed: onPressed,
-      child: Text(
-        text,
-        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-      ),
+      child: Text(text, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
     );
   }
 }

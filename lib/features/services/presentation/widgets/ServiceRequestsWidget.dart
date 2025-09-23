@@ -241,7 +241,7 @@ class _CreateServiceRequestFormState extends State<CreateServiceRequestForm> {
 
 // --- تصميم محسن لكارت الطلب ---
 class _ServiceRequestCard extends StatelessWidget {
-  final ServiceRequest request;
+  final ServiceRequest_Services request;
 
   const _ServiceRequestCard({required this.request});
 

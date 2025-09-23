@@ -6,9 +6,9 @@ part of 'service_request.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-ServiceRequest _$ServiceRequestFromJson(
+ServiceRequest_Services _$ServiceRequestFromJson(
   Map<String, dynamic> json,
-) => ServiceRequest(
+) => ServiceRequest_Services(
   id: (json['id'] as num?)?.toInt(),
   customerId: (json['customer_id'] as num).toInt(),
   serviceType: json['service_type'] as String,
@@ -47,7 +47,7 @@ ServiceRequest _$ServiceRequestFromJson(
       .toList(),
 );
 
-Map<String, dynamic> _$ServiceRequestToJson(ServiceRequest instance) =>
+Map<String, dynamic> _$ServiceRequestToJson(ServiceRequest_Services instance) =>
     <String, dynamic>{
       'id': instance.id,
       'customer_id': instance.customerId,

@@ -11,7 +11,7 @@ class ProviderRequestsInitial extends ProviderRequestsState {}
 class ProviderRequestsLoading extends ProviderRequestsState {}
 
 class ProviderRequestsLoaded extends ProviderRequestsState {
-  final List<ServiceRequest> requests;
+  final List<ServiceRequest_Services> requests;
 
   ProviderRequestsLoaded(this.requests);
 

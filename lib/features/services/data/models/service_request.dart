@@ -4,7 +4,7 @@ import 'service_request_attachment.dart';
 part 'service_request.g.dart';
 
 @JsonSerializable()
-class ServiceRequest {
+class ServiceRequest_Services {
   final int? id;
 
   @JsonKey(name: 'customer_id')
@@ -64,7 +64,7 @@ class ServiceRequest {
 
   final List<ServiceRequestAttachment>? attachments; // readonly
 
-  ServiceRequest({
+  ServiceRequest_Services({
     this.id,
     required this.customerId,
     required this.serviceType,
@@ -89,7 +89,7 @@ class ServiceRequest {
     this.attachments,
   });
 
-  factory ServiceRequest.fromJson(Map<String, dynamic> json) =>
+  factory ServiceRequest_Services.fromJson(Map<String, dynamic> json) =>
       _$ServiceRequestFromJson(json);
 
   get location => null;

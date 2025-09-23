@@ -24,7 +24,7 @@ class ApiService {
   }
 
   // جلب قائمة طلبات الخدمة
-  Future<List<ServiceRequest>> getServiceRequests({
+  Future<List<ServiceRequest_Services>> getServiceRequests({
     int page = 1,
     int limit = 10,
   }) async {
@@ -38,24 +38,24 @@ class ApiService {
       );
 
       final List<dynamic> data = response.data;
-      return data.map((item) => ServiceRequest.fromJson(item)).toList();
+      return data.map((item) => ServiceRequest_Services.fromJson(item)).toList();
     } on DioException catch (e) {
       throw Exception('فشل في جلب الطلبات: ${e.message}');
     }
   }
 
   // جلب تفاصيل طلب خدمة معين
-  Future<ServiceRequest> getServiceRequestById(int requestId) async {
+  Future<ServiceRequest_Services> getServiceRequestById(int requestId) async {
     try {
       final response = await _dio.get('$_baseUrl/service-requests/$requestId/');
-      return ServiceRequest.fromJson(response.data);
+      return ServiceRequest_Services.fromJson(response.data);
     } on DioException catch (e) {
       throw Exception('فشل في جلب تفاصيل الطلب: ${e.message}');
     }
   }
 
   // إنشاء طلب خدمة جديد
-  Future<ServiceRequest> createServiceRequest({
+  Future<ServiceRequest_Services> createServiceRequest({
     required int customerId,
     required String serviceType,
     required String city,
@@ -106,7 +106,7 @@ class ApiService {
         data: formData,
       );
 
-      return ServiceRequest.fromJson(response.data);
+      return ServiceRequest_Services.fromJson(response.data);
     } on DioException catch (e) {
       throw Exception('فشل في إنشاء طلب الخدمة: ${e.message}');
     }
@@ -151,7 +151,7 @@ class ApiService {
   }
 
   // جلب قائمة طلبات الخدمة لمقدم الخدمة (Provider)
-  Future<List<ServiceRequest>> getProviderRequests({
+  Future<List<ServiceRequest_Services>> getProviderRequests({
     required int providerId,
     String? serviceType,
     bool? showNewOnly,
@@ -175,7 +175,7 @@ class ApiService {
       );
 
       final List<dynamic> data = response.data;
-      return data.map((item) => ServiceRequest.fromJson(item)).toList();
+      return data.map((item) => ServiceRequest_Services.fromJson(item)).toList();
     } on DioException catch (e) {
       throw Exception('فشل في جلب الطلبات لمقدم الخدمة: ${e.message}');
     }
