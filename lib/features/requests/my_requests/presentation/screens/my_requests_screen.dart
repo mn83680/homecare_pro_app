@@ -1,6 +1,10 @@
+// lib/features/requests/my_requests/presentation/pages/my_requests_screen.dart
+
+// ... (بقية الاستيرادات)
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-// استيرادات مطلوبة للإنشاء اليدوي للاعتماديات
+
 import '../../../../Home/widgets/footer_widget.dart';
 import '../../../../Home/widgets/nav_bar_widget.dart';
 import '../../cubit/my_requests_cubit.dart';
@@ -10,19 +14,13 @@ import '../../data/repositories/service_request_repository_impl.dart';
 import '../../domain/usecases/get_my_service_requests.dart';
 import '../widgets/service_request_card.dart';
 
-// افترض أن هذه الويدجت موجودة في مكان آخر
-
-
-
 class MyRequestsScreen extends StatelessWidget {
   const MyRequestsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final isTablet = MediaQuery.of(context).size.width >= 600;
-
+    // ... (بقية كود الصفحة)
     return BlocProvider(
-      // الحل: إنشاء الكائنات يدويًا بدلاً من 'di'
       create: (context) => MyRequestsCubit(
         getMyServiceRequests: GetMyServiceRequests(
           ServiceRequestRepositoryImpl(
@@ -35,10 +33,7 @@ class MyRequestsScreen extends StatelessWidget {
         body: SafeArea(
           child: Column(
             children: [
-              /// ✅ NavBar ثابت فوق
-              NavBar(isTablet: isTablet),
-
-              /// ✅ المحتوى Scrollable مع FooterSection في الأسفل
+              NavBar(isTablet: MediaQuery.of(context).size.width >= 600),
               Expanded(
                 child: SingleChildScrollView(
                   child: Column(
@@ -57,13 +52,13 @@ class MyRequestsScreen extends StatelessWidget {
   }
 
   Widget _buildContent(BuildContext context) {
+    // ... (بقية كود _buildContent)
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 32.0),
       constraints: const BoxConstraints(maxWidth: 1000),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -102,14 +97,14 @@ class MyRequestsScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             decoration: BoxDecoration(
                 color: Colors.white, borderRadius: BorderRadius.circular(8)),
-            child: ExpansionTile(
-              shape: const Border(), // لإزالة الخطوط عند الفتح
-              leading: const Icon(Icons.filter_list),
-              title: const Text('Filters'),
+            child: const ExpansionTile(
+              shape: Border(), // لإزالة الخطوط عند الفتح
+              leading: Icon(Icons.filter_list),
+              title: Text('Filters'),
               children: [
-                Container(
-                    padding: const EdgeInsets.all(16),
-                    child: const Text('Filter options go here...')),
+                Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Text('Filter options go here...')),
               ],
             ),
           ),
@@ -132,7 +127,12 @@ class MyRequestsScreen extends StatelessWidget {
                   itemCount: state.requests.length,
                   itemBuilder: (context, index) {
                     final request = state.requests[index];
-                    return ServiceRequestCard(request: request);
+                    // ✅ تمرير عدد العروض إلى البطاقة
+                    return ServiceRequestCard(
+                      request: request,
+                      // ✅ افترض أن offersCount موجود في كائن الطلب
+                      offersCount: request.offersCount,
+                    );
                   },
                   separatorBuilder: (context, index) => const SizedBox(height: 16),
                 );
@@ -151,6 +151,7 @@ class MyRequestsScreen extends StatelessWidget {
   }
 
   Widget _buildHelpSection() {
+    // ... (كود _buildHelpSection)
     return Container(
       padding: const EdgeInsets.all(24),
       decoration:

@@ -7,7 +7,7 @@ import '../../account_settings/presentation/pages/account_settings_page.dart';
 import '../../login/presentaion/screen/login_screen.dart';
 import '../../registration/presentation/register_page.dart';
 import '../../requests/my_requests/presentation/screens/my_requests_screen.dart';
-import '../../services/presentation/services_page.dart';
+import '../../requests/new_request/presentation/pages/new_request_page.dart';
 
 class NavBar extends StatelessWidget {
   final bool isTablet;
@@ -112,11 +112,6 @@ class NavBar extends StatelessWidget {
                           context,
                           MaterialPageRoute(builder: (context) => RegisterPage()),
                         );
-                      } else if (value == 'services') {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => ServicesPage()),
-                        );
                       } else if (value == 'home') {
                         Navigator.push(
                           context,
@@ -132,6 +127,11 @@ class NavBar extends StatelessWidget {
                           context,
                           MaterialPageRoute(builder: (context) => MyRequestsScreen()),
                         );
+                      } else if (value == 'NewRequests') {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => NewRequestPage()),
+                        );
                       } else if (value == 'logout') {
                         // ✅ استدعاء دالة unauthenticate عند الضغط على زر logout
                         context.read<AuthCubit>().unauthenticate();
@@ -145,9 +145,8 @@ class NavBar extends StatelessWidget {
                           _menuItem(Icons.home, "Home", "home"),
                           _menuItem(Icons.build, "Services", "services"),
                           _menuItem(Icons.person, "Profil", "Profil"),
-                          _menuItem(Icons.library_add_sharp, "Request Service", "home"),
                           _menuItem(Icons.filter_list_sharp, "My Requests", "MyRequestsScreen"),
-                          _menuItem(Icons.local_offer, "Requests & Offers", "home"),
+                          _menuItem(Icons.library_add_sharp, "New Request", "NewRequests"),
                           _menuItem(Icons.logout, "Logout", "logout"),
 
 

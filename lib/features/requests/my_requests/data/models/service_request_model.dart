@@ -9,8 +9,8 @@ class ServiceRequestModel extends ServiceRequest {
     super.city,
     super.region,
     required super.status,
-    required super.scheduleType,
     required super.flexibleScheduleDays,
+    required super.offersCount, // ✅ تم إضافة offersCount هنا
     required super.createdAt,
   });
 
@@ -21,12 +21,14 @@ class ServiceRequestModel extends ServiceRequest {
       city: json['city'] as String?,
       region: json['region'] as String?,
       status: json['status'] as String,
-      scheduleType: json['schedule_type'] as String? ?? 'flexible',
       flexibleScheduleDays: (json['flexible_schedule_days'] as List<dynamic>?)
           ?.map((e) => e as String)
           .toList() ??
           [],
-      createdAt: DateTime.parse(json['created_at'] as String),
+      // ✅ حل مشكلة offersCount
+      offersCount: json['offers_count'] as int? ?? 0,
+      // ✅ حل مشكلة نوع البيانات
+      createdAt: json['created_at'] as String,
     );
   }
 }

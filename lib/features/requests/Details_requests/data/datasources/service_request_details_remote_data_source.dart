@@ -1,7 +1,6 @@
 // lib/features/requests/Details_requests/data/datasources/service_request_details_remote_data_source.dart
 
-import 'package:dio/dio.dart';
-import '../../../../../core/ApiClient.dart';
+import 'package:dio/dio.dart'; // ✅ تأكد من استيراد Dio
 import '../../../../../core/errors/exceptions.dart';
 import '../models/service_request_model_details.dart';
 
@@ -10,9 +9,10 @@ abstract class ServiceRequestDetailsRemoteDataSource {
 }
 
 class ServiceRequestDetailsRemoteDataSourceImpl implements ServiceRequestDetailsRemoteDataSource {
+  // ✅ أضف هنا final Dio dio;
   final Dio dio;
 
-  ServiceRequestDetailsRemoteDataSourceImpl() : dio = ApiClient.create();
+  ServiceRequestDetailsRemoteDataSourceImpl({required this.dio});
 
   @override
   Future<ServiceRequestModelDetails> getServiceRequestDetails(int id) async {

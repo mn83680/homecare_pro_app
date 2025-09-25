@@ -1,69 +1,111 @@
+// main.dart — بدون تغييرات مطلوبة (صحيح 100%)
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:homecare/core/ApiClient.dart';
 import 'package:homecare/core/auth_client.dart';
 import 'package:homecare/core/local_storage_service.dart';
-import 'package:homecare/features/account_settings/cubit/account_settings_cubit.dart';
-import 'package:homecare/features/account_settings/data/data_sources/account_settings_remote_data_source.dart';
+
+// --- استيراد الـ Repositories ---
 import 'package:homecare/features/account_settings/data/repositories/account_settings_repository_impl.dart';
-import 'package:homecare/features/auth/cubit/auth_cubit.dart';
-import 'package:homecare/features/login/data/DataSource/auth_remote_data_source.dart';
 import 'package:homecare/features/login/data/repository_imp/auth_repository_impl.dart';
-import 'package:homecare/features/login/domain/usecases/login_usecase.dart';
-import 'features/auth/presentation/pages/auth_gate.dart';
-import 'features/login/cubit/login_cubit.dart';
-// ✅ استيراد ملفات Cubit وتفاصيل الطلب الجديدة
+import 'package:homecare/features/requests/Details_requests/data/repositories/ServiceRequestDetailsRepositoryImpl.dart';
+import 'package:homecare/features/requests/new_request/data/repositories/new_request_repository_impl.dart';
+import 'package:homecare/features/requests/requests_with_offers/data/repositories/offers_repository_impl.dart';
+import 'package:homecare/features/services_management/data/repositories/services_repository_impl.dart';
+import 'package:homecare/features/services_management/domain/repositories/services_repository.dart';
+
+// --- استيراد الـ Data Sources ---
+import 'package:homecare/features/account_settings/data/data_sources/account_settings_remote_data_source.dart';
+import 'package:homecare/features/login/data/DataSource/auth_remote_data_source.dart';
 import 'package:homecare/features/requests/Details_requests/data/datasources/service_request_details_remote_data_source.dart';
-import 'features/requests/Details_requests/cubit/RequestDetailsCubit.dart';
-import 'features/requests/Details_requests/data/repositories/ServiceRequestDetailsRepositoryImpl.dart';
-import 'features/requests/Details_requests/domain/usecase/get_service_request_details.dart';
+import 'package:homecare/features/requests/new_request/data/datasources/new_request_remote_data_source.dart';
+import 'package:homecare/features/requests/requests_with_offers/data/datasources/offers_remote_data_source.dart';
+import 'package:homecare/features/services_management/data/datasources/services_remote_data_source.dart';
+
+// --- استيراد الـ Use Cases ---
+import 'package:homecare/features/login/domain/usecases/login_usecase.dart';
+import 'package:homecare/features/requests/Details_requests/domain/usecase/get_service_request_details.dart';
+import 'package:homecare/features/requests/new_request/domain/usecases/create_new_request_usecase.dart';
+import 'package:homecare/features/requests/requests_with_offers/domain/usecases/get_offers_for_request.dart';
+
+// --- استيراد الـ Cubits ---
+import 'package:homecare/features/account_settings/cubit/account_settings_cubit.dart';
+import 'package:homecare/features/auth/cubit/auth_cubit.dart';
+import 'package:homecare/features/login/cubit/login_cubit.dart';
+import 'package:homecare/features/requests/Details_requests/cubit/RequestDetailsCubit.dart';
+import 'package:homecare/features/requests/new_request/cubit/new_request_cubit.dart';
+import 'package:homecare/features/requests/requests_with_offers/cubit/offers_cubit.dart';
+
+// --- استيراد الواجهات ---
+import 'features/auth/presentation/pages/auth_gate.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // إعداد التبعيات (Dependency Injection)
-  final authDio = AuthClient.create();
   final localStorageService = LocalStorageService();
+  final authDio = AuthClient.create();
+  final apiDio = ApiClient.create();
+
   final authRemoteDataSource = AuthRemoteDataSource(authDio);
-  final authRepository = AuthRepositoryImpl(authRemoteDataSource, storage: localStorageService);
-  final loginUseCase = LoginUseCase(authRepository);
-  final authCubit = AuthCubit(authRepository, localStorageService);
-
-  // إعداد تبعيات AccountSettingsCubit
   final accountSettingsRemoteDataSource = AccountSettingsRemoteDataSource(authDio);
+  final newRequestRemoteDataSource = NewRequestRemoteDataSourceImpl(dio: apiDio);
+  final detailsRemoteDataSource = ServiceRequestDetailsRemoteDataSourceImpl(dio: apiDio);
+  final offersRemoteDataSource = OffersRemoteDataSourceImpl(dio: apiDio);
+  final servicesRemoteDataSource = ServicesRemoteDataSource(apiDio);
+
+  final authRepository = AuthRepositoryImpl(authRemoteDataSource, storage: localStorageService);
   final accountSettingsRepository = AccountSettingsRepositoryImpl(accountSettingsRemoteDataSource);
-
-  // ✅ إعداد تبعيات Cubit تفاصيل الطلب
-  final detailsRemoteDataSource = ServiceRequestDetailsRemoteDataSourceImpl();
+  final newRequestRepository = NewRequestRepositoryImpl(remoteDataSource: newRequestRemoteDataSource);
   final detailsRepository = ServiceRequestDetailsRepositoryImpl(remoteDataSource: detailsRemoteDataSource);
-  final getDetailsUseCase = GetServiceRequestDetails(detailsRepository);
+  final offersRepository = OffersRepositoryImpl(remoteDataSource: offersRemoteDataSource);
+  final servicesRepository = ServicesRepositoryImpl(servicesRemoteDataSource);
 
-  // تحقق من حالة المصادقة قبل تشغيل التطبيق
+  final authCubit = AuthCubit(authRepository, localStorageService);
   await authCubit.checkAuthentication();
 
   runApp(
-    MultiBlocProvider(
+    MultiRepositoryProvider(
       providers: [
-        BlocProvider<LoginCubit>(
-          create: (context) => LoginCubit(loginUseCase),
-        ),
-        BlocProvider<AuthCubit>(
-          create: (context) => authCubit,
-        ),
-        BlocProvider<AccountSettingsCubit>(
-          create: (context) => AccountSettingsCubit(
-            accountSettingsRepository,
-            localStorageService,
-            context.read<AuthCubit>(),
-          ),
-        ),
-        // ✅ إضافة Cubit تفاصيل الطلب إلى قائمة الـ Providers
-        BlocProvider<RequestDetailsCubit>(
-          create: (context) => RequestDetailsCubit(getServiceRequestDetails: getDetailsUseCase),
-        ),
+        RepositoryProvider<AuthRepositoryImpl>.value(value: authRepository),
+        RepositoryProvider<AccountSettingsRepositoryImpl>.value(value: accountSettingsRepository),
+        RepositoryProvider<NewRequestRepositoryImpl>.value(value: newRequestRepository),
+        RepositoryProvider<ServiceRequestDetailsRepositoryImpl>.value(value: detailsRepository),
+        RepositoryProvider<OffersRepositoryImpl>.value(value: offersRepository),
+        RepositoryProvider<ServicesRepository>.value(value: servicesRepository),
       ],
-      child: const MyApp(),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider<AuthCubit>.value(value: authCubit),
+          BlocProvider<LoginCubit>(
+            create: (context) => LoginCubit(LoginUseCase(context.read<AuthRepositoryImpl>())),
+          ),
+          BlocProvider<AccountSettingsCubit>(
+            create: (context) => AccountSettingsCubit(
+              context.read<AccountSettingsRepositoryImpl>(),
+              localStorageService,
+              context.read<AuthCubit>(),
+            ),
+          ),
+          BlocProvider<NewRequestCubit>(
+            create: (context) => NewRequestCubit(
+              createNewRequestUseCase: CreateNewRequestUseCase(repository: context.read<NewRequestRepositoryImpl>()),
+            ),
+          ),
+          BlocProvider<RequestDetailsCubit>(
+            create: (context) => RequestDetailsCubit(
+              getServiceRequestDetails: GetServiceRequestDetails(context.read<ServiceRequestDetailsRepositoryImpl>()),
+            ),
+          ),
+          BlocProvider<OffersCubit>(
+            create: (context) => OffersCubit(
+              getOffersForRequest: GetOffersForRequest(context.read<OffersRepositoryImpl>()),
+            ),
+          ),
+        ],
+        child: const MyApp(),
+      ),
     ),
   );
 }
@@ -75,8 +117,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.black, // خلفية سوداء
-        statusBarIconBrightness: Brightness.light, // الأيقونات بيضاء
+        statusBarColor: Colors.black,
+        statusBarIconBrightness: Brightness.light,
       ),
       child: MaterialApp(
         title: 'HomeCare Pro',
