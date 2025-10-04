@@ -23,6 +23,7 @@ class AuthRemoteDataSource {
   }
 
   Future<Map<String, dynamic>> fetchUser(int userId) async {
+    // ⚠️ تأكد من أن الـ endpoint يدعم جلب بيانات المستخدم بالـ ID
     final response = await dio.get(
       "/users/me/$userId/",
     );
@@ -34,14 +35,14 @@ class AuthRemoteDataSource {
     }
   }
 
-  // ✅ دالة جديدة لجلب قائمة بجميع المستخدمين
+  // ✅ دالة جديدة لجلب قائمة بجميع المستخدمين للبحث عن الـ ID
   Future<List<dynamic>> fetchUsersList() async {
     final response = await dio.get(
       "/users/users/",
     );
 
-    if (response.statusCode == 200 && response.data != null) {
-      return response.data['results']; // قد يختلف المفتاح حسب الرد
+    if (response.statusCode == 200 && response.data is List) {
+      return response.data;
     } else {
       throw Exception("فشل جلب قائمة المستخدمين: ${response.statusCode}");
     }

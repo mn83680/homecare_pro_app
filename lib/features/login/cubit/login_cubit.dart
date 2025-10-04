@@ -16,6 +16,20 @@ class LoginCubit extends Cubit<LoginState> {
     emit(LoginLoading());
     try {
       final user = await loginUseCase.execute(email, password);
+
+      // ✅ التحقق الجديد: إذا كان الدور ليس 'customer'
+      if (user.role != 'customer' && user.role != 'homeowner') { // نفترض أن الأدوار المقبولة هي customer/homeowner
+        // ⚠️ يجب التأكد من أن حقل role موجود في UserEntity
+
+        // تسجيل الخروج فوراً وحذف البيانات إذا لم يكن الدور المطلوب
+        await loginUseCase.repository.logout();
+
+        emit(LoginFailure(
+            'حسابك هو حساب ${user.role} وليس حساب مستخدم (customer/homeowner). يرجى استخدام التطبيق المناسب.'
+        ));
+        return;
+      }
+
       context.read<AuthCubit>().authenticate(user);
       emit(LoginSuccess(user.token));
     } catch (e) {

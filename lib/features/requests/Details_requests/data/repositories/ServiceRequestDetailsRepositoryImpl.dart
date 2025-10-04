@@ -17,7 +17,7 @@ class ServiceRequestDetailsRepositoryImpl implements ServiceRequestDetailsReposi
       final requestDetails = await remoteDataSource.getServiceRequestDetails(id);
       return Right(requestDetails);
     } on ServerException {
-      return Left(ServerFailure());
+      return Left(ServerFailure(message: ''));
     }
   }
 }

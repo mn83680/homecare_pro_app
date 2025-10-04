@@ -20,15 +20,13 @@ class AuthRepositoryImpl implements AuthRepository {
     final token = result['access'] ?? result['access_token'] ?? result['token'];
     final refresh = result['refresh'] ?? result['refresh_token'] ?? '';
 
-    // ✅ بما أن الـ user_id غير موجود في الرد، سنقوم بالبحث عنه يدويًا
-    // لذلك لا نتحقق من وجوده هنا
     if (token == null) {
       throw Exception("❌ الرد من السيرفر لا يحتوي على token صالح.");
     }
 
     await storage.saveToken(token.toString(), refresh.toString());
 
-    // ✅ الخطوة الإضافية: جلب قائمة بجميع المستخدمين
+    // ✅ الخطوة الإضافية: جلب قائمة بجميع المستخدمين (للحصول على الـ ID والدور)
     final allUsers = await remoteDataSource.fetchUsersList();
 
     // ✅ البحث عن المستخدم المطابق للايميل
@@ -38,8 +36,10 @@ class AuthRepositoryImpl implements AuthRepository {
     );
 
     final userId = userMap['id'];
+    final userRole = userMap['role']; // 💡 جلب الدور من بيانات المستخدم
 
     await storage.saveUserId(userId.toString());
+    await storage.saveUserRole(userRole.toString()); // ✅ حفظ الدور
 
     // ✅ جلب بيانات المستخدم باستخدام الـ user_id
     final userData = await remoteDataSource.fetchUser(userId);
@@ -54,12 +54,19 @@ class AuthRepositoryImpl implements AuthRepository {
     final userId = await storage.getUserId();
     final token = await storage.getToken();
 
-    if (userId == null || token == null) {
-      throw Exception("User ID or Token not found.");
+    // 💡 يمكن جلب الدور هنا أيضاً وتخزينه في UserEntity إذا لم يكن موجوداً
+    // هذا يضمن أن يكون لديك الدور حتى إذا فشلت عملية login
+
+    // ... (باقي منطق جلب المستخدم)
+    if (userId != null && token != null) {
+      final userData = await remoteDataSource.fetchUser(int.parse(userId));
+      return UserEntity.fromMap(userData, token);
     }
+    throw Exception('No saved credentials');
+  }
 
-    final userData = await remoteDataSource.fetchUser(int.parse(userId));
-
-    return UserEntity.fromMap(userData, token);
+  @override
+  Future<void> logout() async {
+    await storage.deleteToken();
   }
 }

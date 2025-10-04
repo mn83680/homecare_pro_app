@@ -16,7 +16,7 @@ class OffersRepositoryImpl implements OffersRepository {
       final offers = await remoteDataSource.getOffersForRequest(requestId);
       return Right(offers);
     } on ServerException {
-      return Left(ServerFailure());
+      return Left(ServerFailure(message: 'request with offers - repo'));
     }
   }
 }

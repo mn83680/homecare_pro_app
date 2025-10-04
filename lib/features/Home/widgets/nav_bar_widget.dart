@@ -5,6 +5,7 @@ import 'package:homecare/features/auth/cubit/auth_cubit.dart';
 import 'package:homecare/features/home/presentation/pages/home_page.dart';
 import '../../account_settings/presentation/pages/account_settings_page.dart';
 import '../../login/presentaion/screen/login_screen.dart';
+import '../../notifications/presentation/notifications_screen.dart';
 import '../../registration/presentation/register_page.dart';
 import '../../requests/my_requests/presentation/screens/my_requests_screen.dart';
 import '../../requests/new_request/presentation/pages/new_request_page.dart';
@@ -135,6 +136,11 @@ class NavBar extends StatelessWidget {
                       } else if (value == 'logout') {
                         // ✅ استدعاء دالة unauthenticate عند الضغط على زر logout
                         context.read<AuthCubit>().unauthenticate();
+                      }else if (value == 'bell') {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => NotificationsScreen()),
+                        );
                       }
 
                     },
@@ -142,6 +148,7 @@ class NavBar extends StatelessWidget {
                       if (state is AuthAuthenticated) {
                         // ✅ الحالة: المستخدم مسجل دخول
                         return [
+                          _menuItem(Icons.notifications_active, "Bell", "bell"),
                           _menuItem(Icons.home, "Home", "home"),
                           _menuItem(Icons.build, "Services", "services"),
                           _menuItem(Icons.person, "Profil", "Profil"),
