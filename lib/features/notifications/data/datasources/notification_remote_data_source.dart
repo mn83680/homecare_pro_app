@@ -1,9 +1,6 @@
-// notification_remote_data_source.dart
-
 import 'package:dio/dio.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../models/notification_model.dart';
-
 
 abstract class NotificationRemoteDataSource {
   Future<List<NotificationModel>> getNotificationsList({
@@ -24,9 +21,6 @@ abstract class NotificationRemoteDataSource {
 
 class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
   final Dio dio;
-  // 🟢 تم الحذف: لم نعد بحاجة للرابط الثابت هنا
-  // final String baseUrl = "http://192.168.1.14:9500/api/";
-  // final String apiPath = "notifications/";
 
   NotificationRemoteDataSourceImpl({required this.dio});
 
@@ -51,22 +45,42 @@ class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
     };
 
     try {
-      // 🟢 تعديل: استخدام المسار النسبي فقط. الرابط الأساسي موجود في dio.
       final response = await dio.get(
         'notifications/',
         queryParameters: queryParameters,
       );
 
       if (response.statusCode == 200) {
-        final List<dynamic> jsonList = response.data;
-        return jsonList
-            .map((json) => NotificationModel.fromJson(json as Map<String, dynamic>))
-            .toList();
+        final data = response.data;
+
+        // 🟢 حالة الرد فارغ
+        if (data is List && data.isEmpty) {
+          return [];
+        } else if (data is Map && data['results'] is List) {
+          final results = data['results'] as List;
+          if (results.isEmpty) return [];
+          return results
+              .map((json) =>
+              NotificationModel.fromJson(json as Map<String, dynamic>))
+              .toList();
+        } else if (data is List) {
+          return data
+              .map((json) =>
+              NotificationModel.fromJson(json as Map<String, dynamic>))
+              .toList();
+        } else {
+          return [];
+        }
       } else {
-        throw ServerException(message: 'Failed to load notifications: Status ${response.statusCode}');
+        throw ServerException(
+            message:
+            'Failed to load notifications: Status ${response.statusCode}');
       }
     } on DioException catch (e) {
-      throw ServerException(message: e.response?.data?.toString() ?? e.message ?? 'Network Error');
+      throw ServerException(
+          message: e.response?.data?.toString() ??
+              e.message ??
+              'Network Error');
     }
   }
 
@@ -83,7 +97,6 @@ class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
     };
 
     try {
-      // 🟢 تعديل: استخدام المسار النسبي فقط
       final response = await dio.get(
         'notifications/',
         queryParameters: queryParameters,
@@ -92,7 +105,8 @@ class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
       if (response.statusCode == 200) {
         if (response.data is int) {
           return response.data as int;
-        } else if (response.data is Map && response.data.containsKey('count')) {
+        } else if (response.data is Map &&
+            response.data.containsKey('count')) {
           final dynamic countData = response.data['count'];
           if (countData is int) {
             return countData;
@@ -104,10 +118,15 @@ class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
           return 0;
         }
       } else {
-        throw ServerException(message: 'Failed to fetch unread count: Status ${response.statusCode}');
+        throw ServerException(
+            message:
+            'Failed to fetch unread count: Status ${response.statusCode}');
       }
     } on DioException catch (e) {
-      throw ServerException(message: e.response?.data?.toString() ?? e.message ?? 'Network Error for count');
+      throw ServerException(
+          message: e.response?.data?.toString() ??
+              e.message ??
+              'Network Error for count');
     }
   }
 }

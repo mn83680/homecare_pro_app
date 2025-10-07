@@ -1,5 +1,3 @@
-// notification_repository_impl.dart
-
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import '../../../../core/errors/Failure.dart';
@@ -14,7 +12,6 @@ class NotificationRepositoryImpl implements NotificationRepository {
 
   NotificationRepositoryImpl({required this.remoteDataSource});
 
-  // الدالة القديمة لجلب القائمة (لم تُعدَّل)
   @override
   Future<Either<Failure, List<NotificationEntity>>> getNotifications({
     required int userId,
@@ -40,11 +37,11 @@ class NotificationRepositoryImpl implements NotificationRepository {
     } on DioException catch (e) {
       return Left(ServerFailure(message: e.message ?? 'Network Error'));
     } catch (e) {
-      return Left(ServerFailure(message: 'An unexpected error occurred.'));
+      return Left(
+          ServerFailure(message: 'An unexpected error occurred while fetching.'));
     }
   }
 
-  // 🟢 تنفيذ الدالة الجديدة لجلب العدد
   @override
   Future<Either<Failure, int>> getUnreadNotificationsCount({
     required int userId,
@@ -57,11 +54,14 @@ class NotificationRepositoryImpl implements NotificationRepository {
       );
       return Right(count);
     } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message ?? 'Server error occurred while fetching count.'));
+      return Left(ServerFailure(
+          message: e.message ?? 'Server error occurred while fetching count.'));
     } on DioException catch (e) {
-      return Left(ServerFailure(message: e.message ?? 'Network Error while fetching count.'));
+      return Left(
+          ServerFailure(message: e.message ?? 'Network Error while fetching.'));
     } catch (e) {
-      return Left(ServerFailure(message: 'An unexpected error occurred while fetching count.'));
+      return Left(ServerFailure(
+          message: 'An unexpected error occurred while fetching count.'));
     }
   }
 }

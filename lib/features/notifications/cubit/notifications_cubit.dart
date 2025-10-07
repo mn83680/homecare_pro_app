@@ -4,7 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:homecare/features/notifications/domain/entities/notification_entity.dart';
 import 'package:homecare/core/local_storage_service.dart';
 import 'package:homecare/features/notifications/domain/usecases/get_notifications.dart';
-import 'package:homecare/core/errors/Failure.dart' ;
+import 'package:homecare/core/errors/Failure.dart';
+
 part 'notifications_state.dart';
 
 class NotificationsCubit extends Cubit<NotificationsState> {
@@ -17,8 +18,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
   }) : super(NotificationsInitial());
 
   Future<String> _getUserRole() async {
-    // ⚠️ عدلها لو تحفظ الدور في التخزين
-    return 'customer';
+    return 'customer'; // عدلها إذا تحفظ الدور في التخزين
   }
 
   Future<void> fetchNotifications({
@@ -52,7 +52,6 @@ class NotificationsCubit extends Cubit<NotificationsState> {
 
       result.fold(
             (failure) {
-          // رسائل مخصصة
           String message;
           if (failure is ServerFailure) {
             message = 'مشكلة في الخادم: ${failure.message}';
