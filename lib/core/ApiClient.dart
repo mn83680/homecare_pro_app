@@ -10,12 +10,12 @@ class ApiClient {
       BaseOptions(
 
         //baseUrl: "http://192.168.10.69:9000/api/",
-        baseUrl: "http://192.168.1.14:9000/api/",
+        baseUrl: "http://192.168.1.114:9000/api/",
         //baseUrl: "http://192.168.0.168:9000/api/",
         //baseUrl: "http://10.246.101.8:9000/api/", // أو البورت المناسب إذا كان لديك خادم ثاني
         //baseUrl: "http://192.168.108.1:9000/api/",
-        connectTimeout: const Duration(seconds: 15),
-        receiveTimeout: const Duration(seconds: 15),
+        connectTimeout: const Duration(seconds: 30),
+        receiveTimeout: const Duration(seconds: 30),
       ),
     );
 

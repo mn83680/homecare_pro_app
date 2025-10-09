@@ -40,14 +40,14 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  // ✅ دالة تُستدعى عند نجاح تسجيل الدخول
-  void authenticate(UserEntity user) {
+  // ✅ إضافة الدالة المطلوبة: تُستدعى من LoginCubit عند نجاح تسجيل الدخول
+  void loggedIn(UserEntity user) {
     emit(AuthAuthenticated(user));
   }
 
-  // ✅ دالة تُستدعى عند تسجيل الخروج
-  Future<void> unauthenticate() async {
-    await storage.deleteToken();
+  // دالة لتسجيل الخروج يدوياً
+  Future<void> logout() async {
+    await authRepository.logout();
     emit(AuthUnauthenticated());
   }
 }

@@ -135,7 +135,7 @@ class NavBar extends StatelessWidget {
                         );
                       } else if (value == 'logout') {
                         // ✅ استدعاء دالة unauthenticate عند الضغط على زر logout
-                        context.read<AuthCubit>().unauthenticate();
+                        context.read<AuthCubit>().logout();
                       }else if (value == 'bell') {
                         Navigator.push(
                           context,

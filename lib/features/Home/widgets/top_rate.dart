@@ -1,3 +1,5 @@
+// lib/features/Home/presentation/widgets/top_rate.dart
+
 import 'package:flutter/material.dart';
 
 class TopRatedProvidersWidget extends StatelessWidget {
@@ -16,7 +18,7 @@ class TopRatedProvidersWidget extends StatelessWidget {
         'rating': 4.9,
         'jobs': 156,
         'reviews': 124,
-        'image': 'https://via.placeholder.com/60/3498db/ffffff?text=JS',
+        // ✅ تم إزالة رابط الصورة
       },
       {
         'name': 'Sarah Johnson',
@@ -24,7 +26,6 @@ class TopRatedProvidersWidget extends StatelessWidget {
         'rating': 4.8,
         'jobs': 142,
         'reviews': 98,
-        'image': 'https://via.placeholder.com/60/e74c3c/ffffff?text=SJ',
       },
       {
         'name': 'Michael Brown',
@@ -32,7 +33,6 @@ class TopRatedProvidersWidget extends StatelessWidget {
         'rating': 4.7,
         'jobs': 128,
         'reviews': 86,
-        'image': 'https://via.placeholder.com/60/2ecc71/ffffff?text=MB',
       },
       {
         'name': 'Anna Williams',
@@ -40,7 +40,6 @@ class TopRatedProvidersWidget extends StatelessWidget {
         'rating': 4.9,
         'jobs': 168,
         'reviews': 112,
-        'image': 'https://via.placeholder.com/60/f39c12/ffffff?text=AW',
       },
     ];
 
@@ -80,6 +79,11 @@ class TopRatedProvidersWidget extends StatelessWidget {
             itemCount: providers.length,
             itemBuilder: (context, index) {
               final provider = providers[index];
+
+              // استخراج الأحرف الأولى من الاسم
+              String initials = provider['name'].split(' ').map((word) => word[0]).join().toUpperCase();
+              if (initials.length > 2) initials = initials.substring(0, 2); // نأخذ حرفين كحد أقصى
+
               return Card(
                 color: Colors.white,
                 elevation: 1,
@@ -94,10 +98,20 @@ class TopRatedProvidersWidget extends StatelessWidget {
                       // Avatar + Verified Badge
                       Row(
                         children: [
+                          // 🔑 التعديل الحاسم: استبدال NetworkImage بـ Text لعرض الأحرف الأولى
                           CircleAvatar(
                             radius: 30,
-                            backgroundImage: NetworkImage(provider['image']),
+                            backgroundColor: const Color(0xFF8B5CF6), // لون خلفية ثابت
+                            child: Text(
+                              initials,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 18,
+                              ),
+                            ),
                           ),
+                          // ----------------------------------------------------
                           Spacer(),
                           Container(
                             padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -153,9 +167,9 @@ class TopRatedProvidersWidget extends StatelessWidget {
                         children: [
                           for (int i = 0; i < 5; i++)
                             Icon(
-                              i < 4 ? Icons.star : Icons.star_border,
+                              i < (provider['rating'] as double).floor() ? Icons.star : Icons.star_border,
                               size: 16,
-                              color: i < 4 ? Colors.yellow : Colors.grey,
+                              color: i < (provider['rating'] as double).floor() ? Colors.amber : Colors.grey,
                             ),
                           SizedBox(width: 8),
                           Text('(${provider['reviews']} reviews)'),

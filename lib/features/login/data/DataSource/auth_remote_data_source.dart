@@ -1,4 +1,5 @@
 // lib/features/login/data/DataSource/auth_remote_data_source.dart
+
 import 'package:dio/dio.dart';
 
 class AuthRemoteDataSource {
@@ -35,14 +36,27 @@ class AuthRemoteDataSource {
     }
   }
 
-  // ✅ دالة جديدة لجلب قائمة بجميع المستخدمين للبحث عن الـ ID
+  // ✅ دالة جديدة لجلب قائمة بجميع المستخدمين للبحث عن الـ ID - تم التعديل لمعالجة الرد المُبوّب
   Future<List<dynamic>> fetchUsersList() async {
     final response = await dio.get(
       "/users/users/",
     );
 
-    if (response.statusCode == 200 && response.data is List) {
-      return response.data;
+    if (response.statusCode == 200 && response.data != null) {
+
+      // 💡 التعديل الحاسم: استخراج القائمة من مفتاح 'results' إذا كان موجوداً
+      if (response.data is Map && response.data.containsKey('results')) {
+        return List<dynamic>.from(response.data['results']);
+      }
+
+      // الحالة البديلة: إذا كان الرد عبارة عن قائمة مباشرة
+      if (response.data is List) {
+        return List<dynamic>.from(response.data);
+      }
+
+      // حالة فشل غير متوقعة
+      throw Exception("هيكل بيانات قائمة المستخدمين غير متوقع.");
+
     } else {
       throw Exception("فشل جلب قائمة المستخدمين: ${response.statusCode}");
     }

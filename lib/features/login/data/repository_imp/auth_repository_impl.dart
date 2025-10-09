@@ -17,6 +17,7 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<UserEntity> login(String email, String password) async {
     final result = await remoteDataSource.login(email, password);
 
+    // التحقق من التوكن (قد يكون 'access' أو 'access_token' أو 'token')
     final token = result['access'] ?? result['access_token'] ?? result['token'];
     final refresh = result['refresh'] ?? result['refresh_token'] ?? '';
 
@@ -26,22 +27,26 @@ class AuthRepositoryImpl implements AuthRepository {
 
     await storage.saveToken(token.toString(), refresh.toString());
 
-    // ✅ الخطوة الإضافية: جلب قائمة بجميع المستخدمين (للحصول على الـ ID والدور)
+    // جلب قائمة بجميع المستخدمين (للحصول على الـ ID والدور)
     final allUsers = await remoteDataSource.fetchUsersList();
 
-    // ✅ البحث عن المستخدم المطابق للايميل
+    // 💡 التعديل: تحويل البريد الإلكتروني للمقارنة إلى أحرف صغيرة وإزالة المسافات
+    final lowerCaseEmail = email.toLowerCase().trim();
+
+    // ✅ البحث عن المستخدم المطابق للايميل - معالجة حساسية حالة الأحرف
     final userMap = allUsers.firstWhere(
-          (user) => user['email'] == email,
-      orElse: () => throw Exception("❌ لم يتم العثور على المستخدم في قائمة المستخدمين."),
+      // التأكد من أن user['email'] موجود قبل محاولة .toLowerCase()
+          (user) => user['email']?.toString().toLowerCase().trim() == lowerCaseEmail,
+      orElse: () => throw Exception("❌ لم يتم العثور على المستخدم المطابق لـ ($email) في قائمة المستخدمين. تأكد من إدخال البريد بشكل صحيح."),
     );
 
     final userId = userMap['id'];
-    final userRole = userMap['role']; // 💡 جلب الدور من بيانات المستخدم
+    final userRole = userMap['role'];
 
     await storage.saveUserId(userId.toString());
-    await storage.saveUserRole(userRole.toString()); // ✅ حفظ الدور
+    await storage.saveUserRole(userRole.toString());
 
-    // ✅ جلب بيانات المستخدم باستخدام الـ user_id
+    // ✅ جلب بيانات المستخدم باستخدام الـ user_id - سيتم تنفيذ هذا النداء الآن
     final userData = await remoteDataSource.fetchUser(userId);
 
     final userWithToken = UserEntity.fromMap(userData, token.toString());
@@ -49,24 +54,26 @@ class AuthRepositoryImpl implements AuthRepository {
     return userWithToken;
   }
 
+// ✅ تنفيذ دالة جلب التوكن (لحل مشكلة البناء السابقة)
+  @override
+  Future<String?> getToken() async {
+    return await storage.getToken();
+  }
+
   @override
   Future<UserEntity> fetchUser() async {
     final userId = await storage.getUserId();
     final token = await storage.getToken();
 
-    // 💡 يمكن جلب الدور هنا أيضاً وتخزينه في UserEntity إذا لم يكن موجوداً
-    // هذا يضمن أن يكون لديك الدور حتى إذا فشلت عملية login
-
-    // ... (باقي منطق جلب المستخدم)
     if (userId != null && token != null) {
       final userData = await remoteDataSource.fetchUser(int.parse(userId));
       return UserEntity.fromMap(userData, token);
     }
-    throw Exception('No saved credentials');
+    throw Exception("لا يوجد بيانات مستخدم محفوظة لتسجيل الدخول التلقائي.");
   }
 
   @override
   Future<void> logout() async {
-    await storage.deleteToken();
+    await storage.clearAll();
   }
 }

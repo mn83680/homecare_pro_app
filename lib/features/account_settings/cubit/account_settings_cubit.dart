@@ -97,7 +97,7 @@ class AccountSettingsCubit extends Cubit<AccountSettingsState> {
         return;
       }
       await repository.deleteAccount(int.parse(userId));
-      await authCubit.unauthenticate();
+      await authCubit.logout();
     } catch (e) {
       // يمكن إصدار حالة خطأ هنا
     }
