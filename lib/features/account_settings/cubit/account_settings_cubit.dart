@@ -1,11 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:meta/meta.dart';
 import '../../../core/utils/cities_and_regions.dart';
 import 'package:homecare/core/local_storage_service.dart';
 import 'package:homecare/features/auth/cubit/auth_cubit.dart';
-
 import '../domain/repositories/account_settings_repository.dart';
-import '../domain/entities/user_profile_entity.dart';
 import 'account_settings_state.dart';
 
 
