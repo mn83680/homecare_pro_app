@@ -1,7 +1,7 @@
-// lib/features/requests/requests_with_offers/presentation/widgets/offer_card.dart
-
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/entities/offer.dart';
+import '../../cubit/offers_cubit.dart';
 
 class OfferCard extends StatelessWidget {
   final Offer offer;
@@ -18,79 +18,172 @@ class OfferCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ✅ تفاصيل العرض
+            // --- القسم العلوي: المزود ---
             Row(
               children: [
-                const Icon(Icons.person, color: Colors.blue),
-                const SizedBox(width: 8),
-                Text(
-                  'Provider ID: ${offer.providerId}',
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                const CircleAvatar(
+                  radius: 20,
+                  backgroundColor: Color(0xFFF0F0F0),
+                  child: Icon(Icons.person, color: Colors.grey),
+                ),
+                const SizedBox(width: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Provider #${offer.providerId}',
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                    if (offer.createdAt != null)
+                      Text(
+                        // استخراج التاريخ فقط من النص الطويل
+                        offer.createdAt!.contains('T')
+                            ? offer.createdAt!.split('T').first
+                            : offer.createdAt!,
+                        style: const TextStyle(fontSize: 12, color: Colors.grey),
+                      ),
+                  ],
                 ),
                 const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.green.shade100,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    offer.status,
-                    style: TextStyle(color: Colors.green.shade800),
-                  ),
+                _buildStatusChip(offer.status),
+              ],
+            ),
+            const Divider(height: 24),
+
+            // --- القسم الأوسط: السعر ---
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Price', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                    const SizedBox(height: 4),
+                    Text(
+                      '\$${offer.price}', // ✅ استخدام الحقل الصحيح
+                      style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF6A5AE0)
+                      ),
+                    ),
+                  ],
                 ),
+                if (offer.estimatedDuration != null)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      const Text('Duration', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${offer.estimatedDuration} hrs',
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                      ),
+                    ],
+                  ),
               ],
             ),
             const SizedBox(height: 12),
 
-            // ✅ نوع العرض والسعر
-            Row(
-              children: [
-                const Icon(Icons.attach_money, color: Colors.grey, size: 16),
-                const SizedBox(width: 8),
-                Text(
-                  offer.offerType == 'fixed_price'
-                      ? 'Fixed Price: ${offer.fixedPriceOffer}'
-                      : 'Hourly Rate: ${offer.hourlyRateOffer}',
-                  style: const TextStyle(fontSize: 14),
+            // --- القسم السفلي: الوصف ---
+            if (offer.description != null && offer.description!.isNotEmpty) ...[
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF9F9F9),
+                  borderRadius: BorderRadius.circular(8),
                 ),
-              ],
-            ),
-            const SizedBox(height: 8),
-
-            // ✅ وصف العرض
-            if (offer.description != null)
-              Text(
-                'Description: ${offer.description}',
-                style: const TextStyle(fontSize: 14, color: Colors.grey),
+                child: Text(
+                  offer.description!,
+                  style: const TextStyle(fontSize: 14, color: Colors.black87),
+                ),
               ),
-            const SizedBox(height: 16),
+              const SizedBox(height: 16),
+            ],
 
-            // ✅ أزرار القبول والرفض (مثال فقط)
+            // --- الأزرار ---
             Row(
-              mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                OutlinedButton(
-                  onPressed: () {},
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Colors.red),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () {},
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.red,
+                      side: const BorderSide(color: Colors.red),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                    child: const Text('Reject'),
                   ),
-                  child: const Text('Reject', style: TextStyle(color: Colors.red)),
                 ),
-                const SizedBox(width: 8),
-                ElevatedButton(
-                  onPressed: () {},
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: offer.status.toLowerCase() == 'pending'
+                        ? () {
+                      // ✅ استدعاء دالة القبول من الكيوبت
+                      if (offer.requestId != null) {
+                        context.read<OffersCubit>().acceptOffer(offer.requestId!, offer.id);
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Error: Request ID missing')),
+                        );
+                      }
+                    }
+                        : null, // تعطيل الزر إذا لم يكن العرض معلقاً
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.green,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                    child: const Text('Accept'),
                   ),
-                  child: const Text('Accept', style: TextStyle(color: Colors.white)),
                 ),
               ],
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildStatusChip(String status) {
+    Color color;
+    Color bgColor;
+
+    switch (status.toLowerCase()) {
+      case 'accepted':
+        color = Colors.green[800]!;
+        bgColor = Colors.green[100]!;
+        break;
+      case 'rejected':
+        color = Colors.red[800]!;
+        bgColor = Colors.red[100]!;
+        break;
+      case 'pending':
+        color = Colors.orange[800]!;
+        bgColor = Colors.orange[100]!;
+        break;
+      case 'expired':
+        color = Colors.grey[800]!;
+        bgColor = Colors.grey[200]!;
+        break;
+      default:
+        color = Colors.blue[800]!;
+        bgColor = Colors.blue[100]!;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        status.toUpperCase(),
+        style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.bold),
       ),
     );
   }

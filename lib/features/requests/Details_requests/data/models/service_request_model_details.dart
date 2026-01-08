@@ -1,6 +1,4 @@
-// lib/features/requests/Details_requests/data/models/service_request_model_details.dart
-
-import '../../domain/entities/service_request_details.dart'; // ✅ تم التعديل
+import '../../domain/entities/service_request_details.dart';
 
 class ServiceRequestModelDetails extends ServiceRequestDetails {
   const ServiceRequestModelDetails({
@@ -12,14 +10,16 @@ class ServiceRequestModelDetails extends ServiceRequestDetails {
     required super.scheduleType,
     required super.flexibleScheduleDays,
     required super.createdAt,
-    super.flexibleTimeSlots, // ✅ تم التعديل
+    super.flexibleTimeSlots,
     super.description,
     super.budgetType,
     super.budgetMinHourly,
     super.budgetMaxHourly,
     super.fixedPriceOffer,
     super.additionalInfo,
-    super.preferredQualifications, // ✅ تم التعديل
+    super.preferredQualifications,
+    // ✅ 1. تمريره للـ super
+    super.matchedProviderId,
   });
 
   factory ServiceRequestModelDetails.fromJson(Map<String, dynamic> json) {
@@ -37,7 +37,7 @@ class ServiceRequestModelDetails extends ServiceRequestDetails {
       createdAt: DateTime.parse(json['created_at'] as String),
       flexibleTimeSlots: (json['flexible_time_slots'] as List<dynamic>?)
           ?.map((e) => e as String)
-          .toList(), // ✅ لا يوجد تغيير هنا
+          .toList(),
       description: json['description'] as String?,
       budgetType: json['budget_type'] as String?,
       budgetMinHourly: json['budget_min_hourly'] as String?,
@@ -46,7 +46,10 @@ class ServiceRequestModelDetails extends ServiceRequestDetails {
       additionalInfo: json['additional_info'] as String?,
       preferredQualifications: (json['preferred_qualifications'] as List<dynamic>?)
           ?.map((e) => e as String)
-          .toList(), // ✅ لا يوجد تغيير هنا
+          .toList(),
+
+      // ✅ 2. قراءة الحقل من الـ API
+      matchedProviderId: json['matched_provider_id'] as int?,
     );
   }
 }

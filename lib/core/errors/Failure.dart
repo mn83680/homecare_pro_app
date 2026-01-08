@@ -1,6 +1,8 @@
+// lib/core/errors/failures.dart
 import 'package:equatable/equatable.dart';
+import 'exceptions.dart';
 
-/// الكلاس الأب لجميع أنواع الأخطاء في التطبيق.
+/// الكلاس الأب لجميع أنواع الـ Failure في طبقة الدومين/اليوزكيس.
 abstract class Failure extends Equatable {
   final String message;
 
@@ -8,6 +10,9 @@ abstract class Failure extends Equatable {
 
   @override
   List<Object> get props => [message];
+
+  @override
+  String toString() => message;
 }
 
 /// خطأ خاص بالخادم (Server).
@@ -34,4 +39,26 @@ class ParsingFailure extends Failure {
 class UnknownFailure extends Failure {
   const UnknownFailure({String message = 'حدث خطأ غير متوقع'})
       : super(message: message);
+}
+
+/// محوّل صغير من Exceptions إلى Failures — مفيد في الريبو/اليوزكيس.
+Failure failureFromException(Object error, {String defaultMessage = 'حدث خطأ غير متوقع'}) {
+  if (error is ServerException) {
+    // يحتوي غالبًا على رسالة بشرية وكود الحالة.
+    return ServerFailure(message: error.toString());
+  }
+  if (error is CacheException) {
+    return CacheFailure(message: error.toString());
+  }
+  if (error is NetworkException) {
+    return NetworkFailure(message: error.toString());
+  }
+  if (error is ParsingException) {
+    return ParsingFailure(message: error.toString());
+  }
+  if (error is UnknownException) {
+    return UnknownFailure(message: error.toString());
+  }
+  // أي شيء آخر
+  return UnknownFailure(message: error.toString().trim().isEmpty ? defaultMessage : error.toString());
 }

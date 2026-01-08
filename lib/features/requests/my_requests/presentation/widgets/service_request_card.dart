@@ -1,16 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../requests_with_offers/data/datasources/offers_remote_data_source.dart';
 import '../../domain/entities/service_request.dart';
 import '../../../Details_requests/presentation/pages/service_request_details_page.dart';
-import '../../../requests_with_offers/presentation/pages/offers_page.dart'; // ✅ استيراد الصفحة الجديدة
+
+import '../../../requests_with_offers/presentation/pages/offers_page.dart';
+import '../../../requests_with_offers/cubit/offers_cubit.dart';
+import '../../../requests_with_offers/domain/usecases/get_offers_for_request.dart';
+import '../../../requests_with_offers/domain/usecases/accept_offer_usecase.dart'; // ✅ استيراد UseCase القبول
+import '../../../requests_with_offers/data/repositories/offers_repository_impl.dart';
+import '../../../../../core/ApiClient.dart';
 
 class ServiceRequestCard extends StatelessWidget {
   final ServiceRequest request;
-  final int offersCount; // ✅ أضف هذا المتغير الجديد
+  final int offersCount;
 
   const ServiceRequestCard({
     super.key,
     required this.request,
-    this.offersCount = 0, // ✅ قيمة افتراضية
+    this.offersCount = 0,
   });
 
   @override
@@ -23,12 +32,14 @@ class ServiceRequestCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // --- عنوان الخدمة ---
             Text(
               request.serviceType,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            // ... (بقية كود البطاقة)
+
+            // --- الموقع ---
             Row(
               children: [
                 const Icon(Icons.location_on, color: Colors.grey, size: 16),
@@ -44,6 +55,7 @@ class ServiceRequestCard extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
+            // --- الجدول الزمني ---
             Row(
               children: [
                 const Icon(Icons.calendar_today, color: Colors.grey, size: 16),
@@ -65,7 +77,8 @@ class ServiceRequestCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
-            // ✅ قسم حالة الطلب
+
+            // --- الحالة والمعرف ---
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -80,7 +93,7 @@ class ServiceRequestCard extends StatelessWidget {
                       Icon(Icons.pending_actions, color: Colors.orange.shade800, size: 16),
                       const SizedBox(width: 6),
                       Text(
-                        'Pending',
+                        request.status, // استخدام الحالة القادمة من الباك إند
                         style: TextStyle(
                           color: Colors.orange.shade800,
                           fontWeight: FontWeight.w500,
@@ -96,16 +109,34 @@ class ServiceRequestCard extends StatelessWidget {
               ],
             ),
             const Divider(height: 32),
-            // ✅ قسم الأزرار
+
+            // --- الأزرار ---
             Row(
               children: [
-                // ✅ زر عرض العروض الجديدة
+                // ✅ زر العروض: يقوم بتهيئة الكيوبت وحقن التبعيات اللازمة (بما في ذلك acceptOfferUseCase)
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (context) => OffersPage(requestId: request.id),
+                          builder: (context) {
+                            // 1. إنشاء عميل الشبكة
+                            final dio = ApiClient.create();
+
+                            // 2. إنشاء المستودع (Repository)
+                            final offersRepository = OffersRepositoryImpl(
+                              remoteDataSource: OffersRemoteDataSourceImpl(dio: dio),
+                            );
+
+                            // 3. توفير الكيوبت مع جميع حالات الاستخدام المطلوبة
+                            return BlocProvider(
+                              create: (context) => OffersCubit(
+                                getOffersForRequest: GetOffersForRequest(offersRepository),
+                                acceptOfferUseCase: AcceptOfferUseCase(offersRepository), // ✅ الحقن هنا
+                              ),
+                              child: OffersPage(requestId: request.id),
+                            );
+                          },
                         ),
                       );
                     },
@@ -118,14 +149,14 @@ class ServiceRequestCard extends StatelessWidget {
                     ),
                     icon: const Icon(Icons.local_offer_outlined, color: Color(0xFF6A5AE0)),
                     label: Text(
-                      '$offersCount Offers', // ✅ عرض عدد العروض
+                      '$offersCount Offers',
                       style: const TextStyle(color: Color(0xFF6A5AE0)),
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
 
-                // ✅ زر عرض التفاصيل
+                // ✅ زر التفاصيل
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () {

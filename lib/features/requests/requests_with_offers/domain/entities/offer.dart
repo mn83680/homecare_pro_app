@@ -2,33 +2,37 @@ import 'package:equatable/equatable.dart';
 
 class Offer extends Equatable {
   final int id;
+  final int? requestId; // موجود في الـ API
   final int providerId;
   final String status;
-  final String offerType;
-  final String? fixedPriceOffer;
-  final String? hourlyRateOffer;
+  // ⚠️ تم التعديل ليطابق الـ API
+  final String price;
+  final String? availableDate;
+  final String? estimatedDuration;
   final String? description;
-  final String createdAt;
+  final String? createdAt; // الـ API قد يرجعه باسم created_at أو لا يرجعه، سنحتاطه
 
   const Offer({
     required this.id,
+    this.requestId,
     required this.providerId,
     required this.status,
-    required this.offerType,
-    this.fixedPriceOffer,
-    this.hourlyRateOffer,
+    required this.price,
+    this.availableDate,
+    this.estimatedDuration,
     this.description,
-    required this.createdAt,
+    this.createdAt,
   });
 
   @override
   List<Object?> get props => [
     id,
+    requestId,
     providerId,
     status,
-    offerType,
-    fixedPriceOffer,
-    hourlyRateOffer,
+    price,
+    availableDate,
+    estimatedDuration,
     description,
     createdAt,
   ];

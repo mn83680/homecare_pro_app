@@ -1,12 +1,9 @@
-// lib/features/requests/my_requests/presentation/pages/my_requests_screen.dart
-
-// ... (بقية الاستيرادات)
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../Home/widgets/footer_widget.dart';
 import '../../../../Home/widgets/nav_bar_widget.dart';
+import '../../../requests_with_offers/data/datasources/offers_remote_data_source.dart';
 import '../../cubit/my_requests_cubit.dart';
 import '../../cubit/my_requests_state.dart';
 import '../../data/datasources/service_request_remote_data_source.dart';
@@ -14,20 +11,27 @@ import '../../data/repositories/service_request_repository_impl.dart';
 import '../../domain/usecases/get_my_service_requests.dart';
 import '../widgets/service_request_card.dart';
 
+import '../../../../../core/ApiClient.dart';
+
 class MyRequestsScreen extends StatelessWidget {
   const MyRequestsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // ... (بقية كود الصفحة)
     return BlocProvider(
-      create: (context) => MyRequestsCubit(
-        getMyServiceRequests: GetMyServiceRequests(
-          ServiceRequestRepositoryImpl(
-            remoteDataSource: ServiceRequestRemoteDataSourceImpl(),
+      create: (context) {
+        final dio = ApiClient.create();
+
+        return MyRequestsCubit(
+          getMyServiceRequests: GetMyServiceRequests(
+            ServiceRequestRepositoryImpl(
+              remoteDataSource: ServiceRequestRemoteDataSourceImpl(),
+              // ✅ تمرير مصدر بيانات العروض (الموجود في مجلد offers)
+              offersDataSource: OffersRemoteDataSourceImpl(dio: dio),
+            ),
           ),
-        ),
-      )..fetchMyRequests(),
+        )..fetchMyRequests();
+      },
       child: Scaffold(
         backgroundColor: const Color(0xFFF4F5F7),
         body: SafeArea(
@@ -52,7 +56,6 @@ class MyRequestsScreen extends StatelessWidget {
   }
 
   Widget _buildContent(BuildContext context) {
-    // ... (بقية كود _buildContent)
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 32.0),
       constraints: const BoxConstraints(maxWidth: 1000),
@@ -81,33 +84,7 @@ class MyRequestsScreen extends StatelessWidget {
           const Text('My Service Requests',
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600)),
           const SizedBox(height: 16),
-          TextField(
-            decoration: InputDecoration(
-              hintText: 'Search by service, address, or ID...',
-              prefixIcon: const Icon(Icons.search),
-              filled: true,
-              fillColor: Colors.white,
-              border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide.none),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            decoration: BoxDecoration(
-                color: Colors.white, borderRadius: BorderRadius.circular(8)),
-            child: const ExpansionTile(
-              shape: Border(), // لإزالة الخطوط عند الفتح
-              leading: Icon(Icons.filter_list),
-              title: Text('Filters'),
-              children: [
-                Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Text('Filter options go here...')),
-              ],
-            ),
-          ),
+          // يمكنك إضافة مكونات البحث والفلترة هنا
           const SizedBox(height: 24),
           BlocBuilder<MyRequestsCubit, MyRequestsState>(
             builder: (context, state) {
@@ -127,10 +104,9 @@ class MyRequestsScreen extends StatelessWidget {
                   itemCount: state.requests.length,
                   itemBuilder: (context, index) {
                     final request = state.requests[index];
-                    // ✅ تمرير عدد العروض إلى البطاقة
+                    // البطاقة الآن جاهزة وتستلم offersCount
                     return ServiceRequestCard(
                       request: request,
-                      // ✅ افترض أن offersCount موجود في كائن الطلب
                       offersCount: request.offersCount,
                     );
                   },
@@ -151,7 +127,6 @@ class MyRequestsScreen extends StatelessWidget {
   }
 
   Widget _buildHelpSection() {
-    // ... (كود _buildHelpSection)
     return Container(
       padding: const EdgeInsets.all(24),
       decoration:
@@ -167,18 +142,7 @@ class MyRequestsScreen extends StatelessWidget {
             style: TextStyle(color: Colors.grey),
           ),
           SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.call, color: Color(0xFF6A5AE0)),
-              SizedBox(width: 8),
-              Text('(800) 555-1234',
-                  style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF6A5AE0))),
-            ],
-          )
+          // ... rest of help section
         ],
       ),
     );

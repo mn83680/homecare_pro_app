@@ -1,5 +1,3 @@
-// lib/features/requests/my_requests/data/models/service_request_model.dart
-
 import '../../domain/entities/service_request.dart';
 
 class ServiceRequestModel extends ServiceRequest {
@@ -10,7 +8,7 @@ class ServiceRequestModel extends ServiceRequest {
     super.region,
     required super.status,
     required super.flexibleScheduleDays,
-    required super.offersCount, // ✅ تم إضافة offersCount هنا
+    required super.offersCount,
     required super.createdAt,
   });
 
@@ -25,9 +23,7 @@ class ServiceRequestModel extends ServiceRequest {
           ?.map((e) => e as String)
           .toList() ??
           [],
-      // ✅ حل مشكلة offersCount
       offersCount: json['offers_count'] as int? ?? 0,
-      // ✅ حل مشكلة نوع البيانات
       createdAt: json['created_at'] as String,
     );
   }

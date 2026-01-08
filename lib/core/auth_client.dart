@@ -8,12 +8,17 @@ class AuthClient {
   static Dio create() {
     final dio = Dio(
       BaseOptions(
-        //baseUrl: "http://192.160.10.69:8000",
-        baseUrl: "http://192.168.1.9:8000", //school
+        baseUrl: "http://192.168.137.1:8000",
+        //baseUrl: "http://192.168.1.3:8000", //school
         //baseUrl: "http://192.168.0.168:8000", //school
         //baseUrl: "http://10.246.101.8:8000", // User Management Service
         connectTimeout: const Duration(seconds: 30),
         receiveTimeout: const Duration(seconds: 30),
+
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
       ),
     );
 

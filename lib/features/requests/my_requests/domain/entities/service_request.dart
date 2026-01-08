@@ -1,5 +1,4 @@
 import 'package:equatable/equatable.dart';
-import 'package:homecare/features/requests/requests_with_offers/domain/entities/offer.dart';
 
 class ServiceRequest extends Equatable {
   final int id;
@@ -8,7 +7,7 @@ class ServiceRequest extends Equatable {
   final String? city;
   final List<String> flexibleScheduleDays;
   final String status;
-  // ✅ أضف حقل offersCount هنا
+  // ✅ الحقل الجديد
   final int offersCount;
   final String? createdBy;
   final String createdAt;
@@ -20,23 +19,46 @@ class ServiceRequest extends Equatable {
     this.city,
     required this.flexibleScheduleDays,
     required this.status,
-    // ✅ أضف offersCount هنا
     required this.offersCount,
     this.createdBy,
     required this.createdAt,
   });
 
-  // ✅ قم بتعديل دالة fromJson
+  // ✅ دالة النسخ (مهمة جداً لتحديث العداد لاحقاً)
+  ServiceRequest copyWith({
+    int? id,
+    String? serviceType,
+    String? region,
+    String? city,
+    List<String>? flexibleScheduleDays,
+    String? status,
+    int? offersCount,
+    String? createdBy,
+    String? createdAt,
+  }) {
+    return ServiceRequest(
+      id: id ?? this.id,
+      serviceType: serviceType ?? this.serviceType,
+      region: region ?? this.region,
+      city: city ?? this.city,
+      flexibleScheduleDays: flexibleScheduleDays ?? this.flexibleScheduleDays,
+      status: status ?? this.status,
+      offersCount: offersCount ?? this.offersCount,
+      createdBy: createdBy ?? this.createdBy,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
   factory ServiceRequest.fromJson(Map<String, dynamic> json) {
     return ServiceRequest(
       id: json['id'] as int,
       serviceType: json['service_type'] as String,
       region: json['region'] as String?,
       city: json['city'] as String?,
-      flexibleScheduleDays: List<String>.from(json['flexible_schedule_days'] as List<dynamic>),
+      flexibleScheduleDays:
+      List<String>.from(json['flexible_schedule_days'] as List<dynamic>? ?? []),
       status: json['status'] as String,
-      // ✅ تحليل offers_count من الـ JSON
-      offersCount: json['offers_count'] as int,
+      offersCount: json['offers_count'] as int? ?? 0,
       createdBy: json['created_by'] as String?,
       createdAt: json['created_at'] as String,
     );
@@ -44,14 +66,6 @@ class ServiceRequest extends Equatable {
 
   @override
   List<Object?> get props => [
-    id,
-    serviceType,
-    region,
-    city,
-    flexibleScheduleDays,
-    status,
-    offersCount,
-    createdBy,
-    createdAt,
+    id, serviceType, region, city, flexibleScheduleDays, status, offersCount, createdBy, createdAt
   ];
 }

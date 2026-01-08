@@ -1,3 +1,9 @@
+// main.dart
+
+import 'package:homecare/features/requests/new_request/data/repositories/generate_description_repository_impl.dart';
+import 'package:homecare/features/requests/new_request/data/datasources/generate_description_remote_data_source.dart';
+import 'package:homecare/features/requests/new_request/domain/usecases/generate_description_usecase.dart';
+import 'package:homecare/features/requests/new_request/cubit/description_gen_cubit.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,9 +16,9 @@ import 'package:homecare/core/local_storage_service.dart';
 import 'package:homecare/features/notifications/data/datasources/notification_remote_data_source.dart';
 import 'package:homecare/features/notifications/data/repositories/notification_repository_impl.dart';
 import 'package:homecare/features/notifications/domain/repositories/notification_repository.dart';
-import 'package:homecare/features/notifications/domain/usecases/get_notifications.dart'; // 🟢 إضافة استيراد لـ GetNotifications
+import 'package:homecare/features/notifications/domain/usecases/get_notifications.dart';
 import 'package:homecare/features/notifications/domain/usecases/get_unread_count.dart';
-import 'package:homecare/features/notifications/cubit/notifications_cubit.dart'; // 🟢 إضافة استيراد لـ NotificationsCubit
+import 'package:homecare/features/notifications/cubit/notifications_cubit.dart';
 import 'package:homecare/features/notifications/cubit/unread_count_cubit.dart';
 // -----------------------------
 
@@ -38,6 +44,14 @@ import 'package:homecare/features/login/domain/usecases/login_usecase.dart';
 import 'package:homecare/features/requests/Details_requests/domain/usecase/get_service_request_details.dart';
 import 'package:homecare/features/requests/new_request/domain/usecases/create_new_request_usecase.dart';
 import 'package:homecare/features/requests/requests_with_offers/domain/usecases/get_offers_for_request.dart';
+// ✅ إضافة استيراد UseCase القبول الجديد
+import 'package:homecare/features/requests/requests_with_offers/domain/usecases/accept_offer_usecase.dart';
+
+// ✅✅✅ إضافة استيرادات الأتمتة الجديدة (AI Automation) ✅✅✅
+import 'package:homecare/features/requests/new_request/data/datasources/automation_remote_data_source.dart';
+import 'package:homecare/features/requests/new_request/domain/repositories/automation_repository.dart';
+import 'package:homecare/features/requests/new_request/domain/usecases/automation_usecases.dart';
+
 
 // --- استيراد الـ Cubits الأخرى ---
 import 'package:homecare/features/account_settings/cubit/account_settings_cubit.dart';
@@ -68,6 +82,12 @@ void main() async {
   final offersRemoteDataSource = OffersRemoteDataSourceImpl(dio: apiDio);
   final servicesRemoteDataSource = ServicesRemoteDataSource(apiDio);
 
+  // 🔽 الخطوة 1: إضافة مصدر بيانات توليد الوصف
+  final generateDescriptionRemoteDataSource = GenerateDescriptionRemoteDataSourceImpl(dio: apiDio);
+
+  // ✅✅✅ مصدر بيانات الأتمتة الجديد (AI Automation) ✅✅✅
+  final automationRemoteDataSource = AutomationRemoteDataSourceImpl(dio: apiDio);
+
   // 🟢 تصحيح: استخدام عميل الشبكة الصحيح (apiDioV2)
   final notificationsRemoteDataSource = NotificationRemoteDataSourceImpl(dio: apiDioV2);
 
@@ -79,7 +99,21 @@ void main() async {
   final offersRepository = OffersRepositoryImpl(remoteDataSource: offersRemoteDataSource);
   final servicesRepository = ServicesRepositoryImpl(servicesRemoteDataSource);
 
+  // 🔽 الخطوة 2: إضافة مستودع (Repository) توليد الوصف
+  final generateDescriptionRepository = GenerateDescriptionRepositoryImpl(remote: generateDescriptionRemoteDataSource);
+
+  // ✅✅✅ مستودع الأتمتة الجديد (AI Automation) ✅✅✅
+  final automationRepository = AutomationRepositoryImpl(remoteDataSource: automationRemoteDataSource);
+
   final notificationsRepository = NotificationRepositoryImpl(remoteDataSource: notificationsRemoteDataSource);
+
+  // 🔽 الخطوة 3: إضافة حالة الاستخدام (UseCase) لتوليد الوصف
+  final generateDescriptionUseCase = GenerateDescriptionUseCase(generateDescriptionRepository);
+
+  // ✅✅✅ حالات استخدام الأتمتة الجديدة (AI Automation) ✅✅✅
+  final generateAiDraftUseCase = GenerateAiDraftUseCase(automationRepository);
+  final acceptAiDraftUseCase = AcceptAiDraftUseCase(automationRepository);
+
 
   // --- تهيئة الـ AuthCubit أولاً ---
   final authCubit = AuthCubit(authRepository, localStorageService);
@@ -94,6 +128,13 @@ void main() async {
         RepositoryProvider<ServiceRequestDetailsRepositoryImpl>.value(value: detailsRepository),
         RepositoryProvider<OffersRepositoryImpl>.value(value: offersRepository),
         RepositoryProvider<ServicesRepository>.value(value: servicesRepository),
+
+        // 🔽 الخطوة 4: توفير الـ UseCase للشجرة
+        RepositoryProvider<GenerateDescriptionUseCase>.value(value: generateDescriptionUseCase),
+
+        // ✅✅✅ توفير UseCases الأتمتة للشجرة (AI Automation) ✅✅✅
+        RepositoryProvider<GenerateAiDraftUseCase>.value(value: generateAiDraftUseCase),
+        RepositoryProvider<AcceptAiDraftUseCase>.value(value: acceptAiDraftUseCase),
 
         RepositoryProvider<NotificationRepository>(
           create: (_) => notificationsRepository,
@@ -123,27 +164,28 @@ void main() async {
               getServiceRequestDetails: GetServiceRequestDetails(context.read<ServiceRequestDetailsRepositoryImpl>()),
             ),
           ),
+
+          // ✅ تصحيح OffersCubit: تمرير acceptOfferUseCase
           BlocProvider<OffersCubit>(
             create: (context) => OffersCubit(
               getOffersForRequest: GetOffersForRequest(context.read<OffersRepositoryImpl>()),
+              acceptOfferUseCase: AcceptOfferUseCase(context.read<OffersRepositoryImpl>()), // ✅ الإضافة هنا
             ),
           ),
 
-          // 🟢 تصحيح NotificationsCubit (السطر 144)
-          // تم حذف userId/userRole وتمرير localStorageService
+          // 🟢 تصحيح NotificationsCubit
           BlocProvider<NotificationsCubit>(
             create: (context) {
               return NotificationsCubit(
                 getNotificationsUseCase: GetNotifications(
                   context.read<NotificationRepository>(),
                 ),
-                localStorageService: localStorageService, // ✅ تمرير الخدمة المطلوبة
+                localStorageService: localStorageService,
               );
             },
           ),
 
-          // 🟢 تصحيح UnreadCountCubit (السطر 169)
-          // تم حذف userId/userRole وتمرير localStorageService
+          // 🟢 تصحيح UnreadCountCubit
           BlocProvider<UnreadCountCubit>(
             create: (context) {
               final getUnreadCountUseCase = GetUnreadCount(
@@ -152,10 +194,12 @@ void main() async {
 
               return UnreadCountCubit(
                 getUnreadCountUseCase: getUnreadCountUseCase,
-                localStorageService: localStorageService, // ✅ تمرير الخدمة المطلوبة
+                localStorageService: localStorageService,
               )..fetchCount();
             },
           ),
+
+          // (ملاحظة: DescriptionGenCubit يتم توفيره محلياً في NewRequestPage)
         ],
         child: const MyApp(),
       ),

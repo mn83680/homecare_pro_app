@@ -11,7 +11,8 @@ class NotificationClient {
       BaseOptions(
         // تم تعديل البورت هنا إلى 9500
         //baseUrl: "http://192.168.10.69:9500/api/",
-        baseUrl: "http://192.168.1.9:9500/api/",
+        baseUrl: "http://192.168.137.1:9500/api/",
+        //baseUrl: "http://192.168.1.3:9500/api/",
         // baseUrl: "http://192.168.0.168:9500/api/",
         // baseUrl: "http://10.246.101.8:9500/api/",
         // baseUrl: "http://192.168.108.1:9500/api/",

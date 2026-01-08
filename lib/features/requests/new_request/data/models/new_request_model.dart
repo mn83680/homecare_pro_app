@@ -1,3 +1,5 @@
+// new_request_model.dart
+
 import '../../domain/entities/new_request_entity.dart';
 
 class NewRequestModel extends NewRequestEntity {
@@ -38,3 +40,5 @@ class NewRequestModel extends NewRequestEntity {
   List<String> flexible_schedule_days_to_api(List<String> days) =>
       days.map((d) => d.toLowerCase()).toList();
 }
+
+// ‼️ تم حذف كلاس GeneratedDescriptionModel المكرر من هنا ‼️

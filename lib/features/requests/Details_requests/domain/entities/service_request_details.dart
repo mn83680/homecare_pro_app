@@ -1,5 +1,3 @@
-// lib/features/requests/my_requests/domain/entities/service_request_details.dart
-
 import 'package:equatable/equatable.dart';
 
 class ServiceRequestDetails extends Equatable {
@@ -11,15 +9,17 @@ class ServiceRequestDetails extends Equatable {
   final String scheduleType;
   final List<String> flexibleScheduleDays;
   final DateTime createdAt;
-  final List<String>? flexibleTimeSlots; // ✅ تم التعديل
+  final List<String>? flexibleTimeSlots;
   final String? description;
   final String? budgetType;
   final String? budgetMinHourly;
   final String? budgetMaxHourly;
   final String? fixedPriceOffer;
   final String? additionalInfo;
-  final List<String>? preferredQualifications; // ✅ تم التعديل
-  // ...
+  final List<String>? preferredQualifications;
+
+  // ✅ 1. تمت إضافة هذا الحقل
+  final int? matchedProviderId;
 
   const ServiceRequestDetails({
     required this.id,
@@ -30,14 +30,16 @@ class ServiceRequestDetails extends Equatable {
     required this.scheduleType,
     required this.flexibleScheduleDays,
     required this.createdAt,
-    this.flexibleTimeSlots, // ✅ تم التعديل
+    this.flexibleTimeSlots,
     this.description,
     this.budgetType,
     this.budgetMinHourly,
     this.budgetMaxHourly,
     this.fixedPriceOffer,
     this.additionalInfo,
-    this.preferredQualifications, // ✅ تم التعديل
+    this.preferredQualifications,
+    // ✅ 2. إضافته للكونستركتور
+    this.matchedProviderId,
   });
 
   @override
@@ -58,5 +60,7 @@ class ServiceRequestDetails extends Equatable {
     fixedPriceOffer,
     additionalInfo,
     preferredQualifications,
+    // ✅ 3. إضافته للمقارنة
+    matchedProviderId,
   ];
 }
